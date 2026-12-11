@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Арена Машин 3D v46 — Живой мир и войны ботов</title>
+<title>Арена Машин 3D v49 — Общая погода, сезоны и день/ночь</title>
 <meta name="claude:search" content="Браузерная 3D-игра «Арена Машин»: дуэли машин на арене с тараном, способностями, суперударами и гиперзарядами. 12 машин с улучшенными физическими материалами и детализацией кузова, включая красного Венома со щупальцами и секретную Машину Бога. Реалистичные вмятины и отлетающие детали.">
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--p:rgba(16,22,48,.82);--t:#e8ecff;--m:#8e99c9;--a:#ffb703;--ok:#3ddc84;--bad:#ff4d6d}
@@ -217,9 +217,54 @@ body.mobile #hud.on #mctl{display:block}
 @media(orientation:portrait) and (max-width:760px){body.mobile #speedo{top:calc(76px + env(safe-area-inset-top));width:96px;padding:6px 7px}}
 #passModal{background:rgba(3,7,18,.86);align-items:center;justify-content:center;z-index:27}#passModal.on{display:flex}.passbox{width:min(1050px,calc(100vw - 22px));max-height:92dvh}.passSummary{background:linear-gradient(120deg,#28366e,#6651a3);border:1px solid #8795eb;border-radius:13px;padding:12px;margin:8px 0 14px}.passTracks{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0;overflow:visible}.passTrack{background:#121b38;border:1px solid #344276;border-radius:13px;padding:10px;min-width:0}.passTrack h3{margin:4px 2px 10px}.passGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.passTier{background:#1d2750;border:1px solid #354678;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;min-width:0}.passTier.done{border-color:#56d9a1}.passTier.locked{opacity:.48}.passTier small{color:var(--m);font-size:10px}.passTier b{font-size:12px;line-height:1.2}.passTier button{padding:7px 5px;font-size:11px}.passPurchase{background:#5746a2;color:white;width:100%;margin:8px 0 12px}.trt .coins{white-space:nowrap}.currency-pair{display:flex;align-items:center;gap:10px}.emo-art{position:static!important;inset:auto!important;display:inline-block;width:44px;height:44px;vertical-align:middle;filter:drop-shadow(0 2px 5px #0008)}.ei .emo-art{width:34px;height:34px}.eic .emo-art{width:72px;height:72px}.es .emo-art{width:34px;height:34px}.cem .emo-art{width:27px;height:27px}
 @media(max-width:760px){.currency-pair{font-size:13px;padding:6px 8px;gap:7px}.eh .coins{font-size:12px;padding:5px 8px}.passbox{max-height:94dvh;padding:12px}.passTracks{grid-template-columns:1fr}.passGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.trt #passOpen{padding:7px 9px;font-size:11px}.emo-art{width:40px;height:40px}}
-#hud:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;background-image:repeating-linear-gradient(105deg,transparent 0 18px,rgba(210,235,255,.34) 19px,transparent 20px 38px)}body[data-life-weather="rain"] #hud:after,body[data-life-weather="storm"] #hud:after{opacity:.23;animation:lifeRain .42s linear infinite}body[data-life-weather="snow"] #hud:after{opacity:.48;background-image:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 2px);background-size:24px 24px;animation:lifeSnow 5s linear infinite}@keyframes lifeRain{to{background-position:0 38px}}@keyframes lifeSnow{to{background-position:0 100px}}</style></head><body>
+#hud:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;background-image:repeating-linear-gradient(105deg,transparent 0 18px,rgba(210,235,255,.34) 19px,transparent 20px 38px)}body[data-life-weather="rain"] #hud:after,body[data-life-weather="storm"] #hud:after{opacity:.23;animation:lifeRain .42s linear infinite}body[data-life-weather="snow"] #hud:after{opacity:.48;background-image:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 2px);background-size:24px 24px;animation:lifeSnow 5s linear infinite}@keyframes lifeRain{to{background-position:0 38px}}@keyframes lifeSnow{to{background-position:0 100px}}
+#fullScreenHud{position:absolute;right:12px;top:12px;z-index:12;width:42px;height:42px;padding:0;border-radius:11px;background:rgba(16,22,48,.86);color:#fff;border:1px solid rgba(180,205,255,.35);font-size:23px}
+#fullScreenLobby{background:#2a3566;color:var(--t);padding:9px 12px;font-size:17px}
+@media(max-width:760px){
+ body.mobile .top{align-items:flex-start;gap:4px;padding-top:calc(5px + env(safe-area-inset-top));padding-left:calc(7px + env(safe-area-inset-left));padding-right:calc(7px + env(safe-area-inset-right))}
+ body.mobile .trt{gap:4px;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;justify-content:flex-start}
+ body.mobile .trt::-webkit-scrollbar{display:none}
+ body.mobile .trt button{min-width:32px;width:auto;height:34px;padding:0 7px;font-size:13px;border-radius:8px}
+ body.mobile .trt .coins{font-size:11px;padding:5px 7px;gap:5px}
+ body.mobile .panel{font-size:12px;padding:9px;width:min(230px,48vw)}
+ body.mobile .ui .box{max-width:calc(100vw - 14px);max-height:calc(100dvh - 14px);padding:clamp(9px,2.4vw,14px);border-radius:13px;overflow:auto}
+ body.mobile .ui .box h2{font-size:clamp(16px,4.6vw,21px);line-height:1.15}
+ body.mobile .ui .box p,body.mobile .ui .box .note{font-size:clamp(11px,3vw,13px)}
+ body.mobile .ui .box button{font-size:clamp(11px,3.1vw,13px);padding:7px 9px;min-height:30px}
+ body.mobile .ui .box input{font-size:16px!important;max-width:100%}
+ body.mobile .tabs{gap:5px;margin:8px 0}body.mobile .tabs button{padding:7px 5px}
+ body.mobile .eg{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+ body.mobile .et{padding:8px 5px;gap:5px}body.mobile .et .eic{width:62px;height:62px}
+ body.mobile #lifeHud{left:calc(7px + env(safe-area-inset-left));top:calc(49px + env(safe-area-inset-top));max-width:calc(100vw - 124px);font-size:11px;line-height:1.35}
+ body.mobile #lifeActions{gap:4px!important;margin-top:5px!important;max-width:100%}
+ body.mobile #lifeActions button{padding:5px 7px!important;font-size:10px!important;min-height:27px;border-radius:7px}
+ body.mobile #lhRes,body.mobile #lhInfo{padding:4px 6px!important;font-size:10px;max-width:100%;overflow-wrap:anywhere}
+ body.mobile #lifeMap{width:104px!important;height:104px!important;right:7px!important;top:calc(52px + env(safe-area-inset-top))!important}
+ body.mobile #lifeNetBox{left:7px!important;bottom:calc(148px + env(safe-area-inset-bottom))!important;width:min(224px,calc(100vw - 14px))!important;max-height:22dvh;overflow:hidden;padding:6px!important;font-size:11px!important}
+ body.mobile #lifeNetLog{height:clamp(34px,6dvh,48px)!important;padding:4px!important;margin-bottom:4px!important;font-size:10px}
+ body.mobile #lifeNetInput{min-height:31px;padding:5px 6px!important;font-size:16px!important}
+ body.mobile #lifeNetSend,body.mobile #lifeNetClose{min-height:30px;padding:5px 7px!important;font-size:10px!important}
+ body.mobile #lifeCaravanBanner{top:calc(7px + env(safe-area-inset-top))!important;max-width:68vw;white-space:normal!important;text-align:center;font-size:10px!important;padding:5px 8px!important}
+ body.mobile #fullScreenHud{left:calc(53px + env(safe-area-inset-left));right:auto;top:calc(6px + env(safe-area-inset-top));width:35px;height:35px;font-size:19px;padding:0}
+ body.mobile #speedo{width:96px;padding:6px 7px}
+ body.mobile .bar{font-size:10px}body.mobile .bar div{height:9px}
+ body.mobile .box h2{font-size:clamp(18px,5vw,24px)}body.mobile .box p{font-size:clamp(12px,3.6vw,15px)}
+}
+@media(max-width:420px){
+ body.mobile .trt{gap:3px}body.mobile .trt button{min-width:30px;height:32px;padding:0 5px;font-size:12px}
+ body.mobile .coins{font-size:10px!important;padding:4px 5px!important}
+ body.mobile #lifeNetBox{width:min(210px,calc(100vw - 14px))!important;bottom:calc(142px + env(safe-area-inset-bottom))!important}
+ body.mobile #lifeMap{width:92px!important;height:92px!important}
+ body.mobile #lifeHud{max-width:calc(100vw - 108px)}
+}
+@media(max-height:520px) and (max-width:900px){
+ body.mobile .ui .box{max-height:calc(100dvh - 8px);padding:8px}
+ body.mobile #lifeNetBox{bottom:calc(112px + env(safe-area-inset-bottom))!important;max-height:28dvh}
+ body.mobile #lifeNetLog{height:30px!important}
+}
+</style></head><body>
 <div id="lobby" class="ui on">
-  <div class="top"><h1>🏎️ АРЕНА МАШИН</h1><div class="trt"><button id="emoShopOpen" style="background:#ff8fb1;color:#10152b"><span class="ic">😀</span><span class="lb"> Магазин эмоций</span></button><button id="emoMineOpen" style="background:#5ad1ff;color:#10152b"><span class="ic">🎭</span><span class="lb"> Мои эмоции</span></button><button id="promoOpen" style="padding:9px 15px;background:#7c8cff;color:#10152b"><span class="ic">🎁</span><span class="lb"> Промокоды</span></button><button id="mapOpen" style="background:#7dffb0;color:#10152b"><span class="ic">🗺️</span><span class="lb"> Карты</span></button><button id="passOpen" style="background:#b9a2ff;color:#10152b" title="Ангельские токены и награды">☁<span class="lb"> Небесный пас</span></button><button id="accountOpen" title="Аккаунт и облачное сохранение" style="background:#64d5b1;color:#102438">👤<span class="lb"> Аккаунт</span></button><button id="profileOpen" title="Профиль и режимы">🏆<span class="lb"> Профиль</span></button><button id="gear" title="Настройки">⚙️</button><div class="coins currency-pair"><span>🪙 <b id="coins">0</b></span><span title="Ангельские токены">☁ <b id="angelTokens">0</b></span></div></div></div>
+  <div class="top"><h1>🏎️ АРЕНА МАШИН</h1><div class="trt"><button id="emoShopOpen" style="background:#ff8fb1;color:#10152b"><span class="ic">😀</span><span class="lb"> Магазин эмоций</span></button><button id="emoMineOpen" style="background:#5ad1ff;color:#10152b"><span class="ic">🎭</span><span class="lb"> Мои эмоции</span></button><button id="promoOpen" style="padding:9px 15px;background:#7c8cff;color:#10152b"><span class="ic">🎁</span><span class="lb"> Промокоды</span></button><button id="mapOpen" style="background:#7dffb0;color:#10152b"><span class="ic">🗺️</span><span class="lb"> Карты</span></button><button id="passOpen" style="background:#b9a2ff;color:#10152b" title="Ангельские токены и награды">☁<span class="lb"> Небесный пас</span></button><button id="accountOpen" title="Аккаунт и облачное сохранение" style="background:#64d5b1;color:#102438">👤<span class="lb"> Аккаунт</span></button><button id="profileOpen" title="Профиль и режимы">🏆<span class="lb"> Профиль</span></button><button id="fullScreenLobby" title="Во весь экран" aria-label="Во весь экран">⛶</button><button id="gear" title="Настройки">⚙️</button><div class="coins currency-pair"><span>🪙 <b id="coins">0</b></span><span title="Ангельские токены">☁ <b id="angelTokens">0</b></span></div></div></div>
   <div class="panel" id="info"></div>
   <button id="go">В БОЙ ▶</button>
   <div class="cards" id="cards"></div>
@@ -243,7 +288,7 @@ body.mobile #hud.on #mctl{display:block}
   <div class="eh"><h2 style="font-size:24px">👤 Аккаунт и прогресс</h2><button id="accountClose">✕ Закрыть</button></div>
   <div id="accountStatus" style="padding:10px 12px;border-radius:10px;background:#1d2750;color:#c8d8f5;line-height:1.45;margin:8px 0 14px">Гостевой режим: прогресс пока хранится только в этом браузере.</div>
   <div id="accountLoggedOut">
-   <p style="color:var(--m);font-size:13px;line-height:1.5">Создай игровой аккаунт, чтобы сохранять машины, монеты, кубки, пасс и мир «Жизнь» и продолжать игру на другом устройстве. Email не нужен.</p>
+   <p style="color:var(--m);font-size:13px;line-height:1.5">Создай игровой аккаунт, чтобы сохранять весь прогресс игры на любом устройстве: машины, монеты, кубки, пасс, магазин, эмоции, настройки, достижения, уровни и мир «Жизнь». Email не нужен.</p>
    <label for="accountUsername" style="display:block;margin:10px 0 5px;font-weight:800">Ник аккаунта</label>
    <input id="accountUsername" autocomplete="username" maxlength="18" placeholder="Например, Racer_07" style="box-sizing:border-box;width:100%;padding:12px;border-radius:9px;border:1px solid #52608e;background:#0b1020;color:white;font:inherit">
    <label for="accountPassword" style="display:block;margin:12px 0 5px;font-weight:800">Пароль</label>
@@ -280,6 +325,7 @@ body.mobile #hud.on #mctl{display:block}
   <div id="speedo"><div class="sp-line"><b id="gearValue">N</b><span style="flex:1;text-align:right"><b id="speedValue">0</b> <span class="unit">KM/H</span></span></div><div id="rpmTrack"><i id="rpmBar"></i></div><small id="speedState">АВТОМАТ</small></div>
   <div id="abil"></div><div id="ult" style="position:absolute;left:50%;bottom:82px;transform:translateX(-50%);background:rgba(16,22,48,.9);padding:9px 18px;border-radius:10px;font-weight:800;color:#fff">Q — Супер: 0%</div>
   <button id="quit"><span class="ic">✕</span><span class="lb"> Выйти</span></button>
+  <button id="fullScreenHud" title="Во весь экран" aria-label="Во весь экран">⛶</button>
   <button id="emoBtn" title="Эмоции (E)">😀</button><div id="emoPanel"></div>
   <div id="mctl"><div id="joyZone"></div><div id="joyBase"><div id="joyThumb"></div></div>
   <button class="mb" id="mAb"><div class="mcd"></div><span class="mi">⚡</span><small id="mAbT">Способность</small></button>
@@ -414,9 +460,22 @@ const persist=()=>{try{localStorage.setItem('arena3d',JSON.stringify(save))}catc
 const ACCOUNT_TOKEN_KEY='arena3d_account_token';
 const accountState={token:localStorage.getItem(ACCOUNT_TOKEN_KEY)||'',username:'',timer:null,saveQueue:Promise.resolve(),lastSavedAt:0,initialized:false};
 function accountLocalSnapshot(){
+ // Capture every game-owned localStorage key, not only the Life-mode world.
+ // The main arena3d record contains the lobby, all modes, cars, currencies,
+ // pass, maps, tuning, emotes, promo flags and settings; additional arena3d_*
+ // stores are included automatically as the game grows.
+ const storage={};
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key||key===ACCOUNT_TOKEN_KEY||key==='arena3d_device_backup'||key==='arena3d_cloud_restored')continue;
+   if(key==='arena3d'||key.startsWith('arena3d_'))storage[key]=localStorage.getItem(key);
+  }
+ }catch(e){}
  let lifeData=null;try{lifeData=JSON.parse(localStorage.getItem('arena3d_life')||'null')}catch(e){}
  let gameData=null;try{gameData=JSON.parse(localStorage.getItem('arena3d')||'null')}catch(e){}
- return{format:1,game:gameData||save,life:lifeData};
+ if(!Object.prototype.hasOwnProperty.call(storage,'arena3d'))storage.arena3d=JSON.stringify(gameData||save);
+ return{format:2,scope:'all-game-progress',storage,game:gameData||save,life:lifeData};
 }
 function accountSetStatus(message,isError=false){const el=$('accountStatus');if(el){el.textContent=message;el.style.color=isError?'#ffb7c2':'#c8d8f5';el.style.background=isError?'#482236':'#1d2750'}const saveLabel=$('accountSaveLabel');if(saveLabel&&accountState.username)saveLabel.textContent=message}
 function accountRender(){
@@ -442,22 +501,41 @@ function accountSaveCloud(){
  const snapshot=accountLocalSnapshot();
  const saveOne=async()=>{
   if(!accountState.token)return;
-  try{await accountApi('/api/account/save','PUT',{data:snapshot});accountState.lastSavedAt=Date.now();accountSetStatus('☁ Прогресс сохранён в аккаунте.')}
+  try{await accountApi('/api/account/save','PUT',{data:snapshot});accountState.lastSavedAt=Date.now();accountSetStatus('☁ Весь игровой прогресс сохранён в аккаунте.')}
   catch(error){accountSetStatus(error.message+' Прогресс пока остался на этом устройстве.',true);throw error}
  };
  accountState.saveQueue=(accountState.saveQueue||Promise.resolve()).catch(()=>{}).then(saveOne);
  return accountState.saveQueue;
 }
 function accountRestoreCloud(data){
- if(!data||!data.game)return false;
- const local=accountLocalSnapshot();let current='';let remote='';try{current=JSON.stringify(local);remote=JSON.stringify(data)}catch(e){}
- if(current===remote)return false;
+ if(!data||(!data.game&&!(data.storage&&typeof data.storage==='object')))return false;
+ const local=accountLocalSnapshot();let sameLegacy=false;let sameStorage=false;
+ try{
+  if(!data.storage){sameLegacy=JSON.stringify(local.game)===JSON.stringify(data.game)&&JSON.stringify(local.life)===JSON.stringify(data.life)}
+  else{
+   const validKey=key=>key==='arena3d'||(typeof key==='string'&&key.startsWith('arena3d_')&&!['arena3d_account_token','arena3d_device_backup','arena3d_cloud_restored'].includes(key));
+   const localKeys=Object.keys(local.storage).filter(validKey).sort();const cloudKeys=Object.keys(data.storage).filter(validKey).sort();
+   sameStorage=localKeys.length===cloudKeys.length&&localKeys.every((key,i)=>key===cloudKeys[i]&&local.storage[key]===data.storage[key]);
+  }
+ }catch(e){}
+ if(sameStorage||sameLegacy)return false;
  try{
   if(local.game||local.life)localStorage.setItem('arena3d_device_backup',JSON.stringify(local));
-  localStorage.setItem('arena3d',JSON.stringify(data.game));
-  if(data.life)localStorage.setItem('arena3d_life',JSON.stringify(data.life));else localStorage.removeItem('arena3d_life');
-  localStorage.setItem('arena3d_cloud_restored','42');
-  accountSetStatus('Найдено сохранение аккаунта. Загружаем его на это устройство…');
+  const allowedKey=key=>key==='arena3d'||(typeof key==='string'&&key.startsWith('arena3d_')&&!['arena3d_account_token','arena3d_device_backup','arena3d_cloud_restored'].includes(key));
+  if(data.storage&&typeof data.storage==='object'){
+   const wanted=new Set(Object.keys(data.storage).filter(allowedKey));
+   const remove=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(allowedKey(key)&&!wanted.has(key))remove.push(key)}
+   remove.forEach(key=>localStorage.removeItem(key));
+   for(const [key,value] of Object.entries(data.storage))if(allowedKey(key)&&typeof value==='string')localStorage.setItem(key,value);
+  }
+  // Migrate saves created by older account formats (v1) as well.
+  // When v2 storage is present, keep the exact original localStorage strings;
+  // re-stringifying JSONB objects can change key order and cause restore loops.
+  if(data.game&&!(data.storage&&Object.prototype.hasOwnProperty.call(data.storage,'arena3d')))localStorage.setItem('arena3d',JSON.stringify(data.game));
+  if(data.life&&!(data.storage&&Object.prototype.hasOwnProperty.call(data.storage,'arena3d_life')))localStorage.setItem('arena3d_life',JSON.stringify(data.life));
+  else if(!(data.storage&&Object.prototype.hasOwnProperty.call(data.storage,'arena3d_life'))&&!data.life)localStorage.removeItem('arena3d_life');
+  localStorage.setItem('arena3d_cloud_restored','48');
+  accountSetStatus('Найдено облачное сохранение всей игры. Загружаем прогресс аккаунта на это устройство…');
   location.reload();return true;
  }catch(error){accountSetStatus('Не удалось загрузить облачное сохранение: '+error.message,true);return false}
 }
@@ -465,8 +543,12 @@ async function accountFinishAuth(result,wasRegister){
  accountState.token=result.token;accountState.username=result.account.username;localStorage.setItem(ACCOUNT_TOKEN_KEY,result.token);accountRender();
  try{
   const cloud=await accountApi('/api/account/save');
-  if(wasRegister||!cloud.data){if(life.on)lifeSave();await accountSaveCloud();accountSetStatus('Аккаунт создан. Текущий прогресс загружен в облако.')}
-  else if(!accountRestoreCloud(cloud.data)){accountState.lastSavedAt=cloud.updatedAt?new Date(cloud.updatedAt).getTime():Date.now();accountSetStatus('Аккаунт подключён. Облачный прогресс актуален.')}
+  if(wasRegister||!cloud.data){if(life.on)lifeSave();await accountSaveCloud();accountSetStatus('Аккаунт создан. В облако сохранён весь игровой прогресс.')}
+  else if(!accountRestoreCloud(cloud.data)){
+   accountState.lastSavedAt=cloud.updatedAt?new Date(cloud.updatedAt).getTime():Date.now();
+   if(!cloud.data.storage){await accountSaveCloud();accountSetStatus('Старое сохранение обновлено. Теперь аккаунт хранит весь игровой прогресс.')}
+   else accountSetStatus('Аккаунт подключён. Весь игровой прогресс синхронизирован.')
+  }
  }catch(error){accountSetStatus('Аккаунт создан, но сохранение не удалось загрузить: '+error.message,true)}
  accountRender();
 }
@@ -485,8 +567,12 @@ async function accountAutoInit(){
  try{
   const me=await accountApi('/api/account/me');accountState.username=me.account.username;accountRender();
   const cloud=await accountApi('/api/account/save');
-  if(cloud.data){if(!accountRestoreCloud(cloud.data)){accountState.lastSavedAt=cloud.updatedAt?new Date(cloud.updatedAt).getTime():Date.now();accountSetStatus('☁ Аккаунт подключён. Прогресс синхронизирован.')}}
-  else{await accountSaveCloud();accountSetStatus('Аккаунт подключён. На сервер загружен текущий прогресс этого устройства.')}
+  if(cloud.data){if(!accountRestoreCloud(cloud.data)){
+   accountState.lastSavedAt=cloud.updatedAt?new Date(cloud.updatedAt).getTime():Date.now();
+   if(!cloud.data.storage){await accountSaveCloud();accountSetStatus('☁ Старое сохранение обновлено: теперь синхронизируется весь игровой прогресс.')}
+   else accountSetStatus('☁ Аккаунт подключён. Весь игровой прогресс синхронизирован.')
+  }}
+  else{await accountSaveCloud();accountSetStatus('Аккаунт подключён. В облако загружен весь прогресс игры с этого устройства.')}
  }catch(error){
   if(error.status===401){localStorage.removeItem(ACCOUNT_TOKEN_KEY);accountState.token='';accountState.username='';accountRender();accountSetStatus('Сессия закончилась. Войди снова.',true)}
   else accountSetStatus(error.message,true);
@@ -638,6 +724,20 @@ function makeLiteDetailTexture(kind,size=128,rx=1,ry=1,seed=17){
  }else if(kind==='paint'){
   for(let i=0;i<780;i++){const a=.05+rnd()*.18;cx.fillStyle=rnd()>.5?`rgba(255,255,255,${a})`:`rgba(78,91,109,${a*.5})`;const r=.35+rnd()*.85;cx.fillRect(rnd()*size,rnd()*size,r,r)}
   for(let i=0;i<20;i++){cx.strokeStyle='rgba(255,255,255,.055)';cx.lineWidth=.6;cx.beginPath();cx.moveTo(rnd()*size,rnd()*size);cx.lineTo(rnd()*size,rnd()*size);cx.stroke()}
+ }else if(kind==='metal'){
+  for(let i=0;i<1100;i++){const a=.025+rnd()*.095;cx.fillStyle=rnd()>.5?`rgba(255,255,255,${a})`:`rgba(25,33,43,${a})`;cx.fillRect(rnd()*size,rnd()*size,.4+rnd()*2,.4+rnd()*1.2)}
+  for(let i=0;i<24;i++){const y=rnd()*size;cx.strokeStyle=`rgba(255,255,255,${.05+rnd()*.11})`;cx.lineWidth=.45+rnd()*.7;cx.beginPath();cx.moveTo(0,y);cx.lineTo(size,y+(rnd()-.5)*3);cx.stroke()}
+  for(let i=0;i<12;i++){const x=rnd()*size,y=rnd()*size;cx.fillStyle='rgba(31,42,54,.22)';cx.beginPath();cx.arc(x,y,1.2+rnd()*1.4,0,Math.PI*2);cx.fill();cx.fillStyle='rgba(255,255,255,.22)';cx.beginPath();cx.arc(x-.45,y-.45,.6,0,Math.PI*2);cx.fill()}
+ }else if(kind==='barrel'){
+  for(let i=0;i<1200;i++){const a=.025+rnd()*.1;cx.fillStyle=rnd()>.5?`rgba(255,220,190,${a})`:`rgba(48,22,17,${a})`;cx.fillRect(rnd()*size,rnd()*size,.5+rnd()*2,.5+rnd()*2)}
+  for(let y of [size*.17,size*.28,size*.72,size*.83]){cx.fillStyle='rgba(28,35,44,.42)';cx.fillRect(0,y,size,3);cx.fillStyle='rgba(255,255,255,.22)';cx.fillRect(0,y-1,size,1)}
+  for(let i=0;i<16;i++){cx.strokeStyle='rgba(255,235,215,.13)';cx.lineWidth=.6;cx.beginPath();const x=rnd()*size,y=rnd()*size;cx.moveTo(x,y);cx.lineTo(x+(rnd()-.5)*9,y+3+rnd()*15);cx.stroke()}
+ }else if(kind==='crystal'){
+  for(let i=0;i<90;i++){const x=rnd()*size,y=rnd()*size;cx.strokeStyle=`rgba(255,255,255,${.06+rnd()*.2})`;cx.lineWidth=.5+rnd();cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+(rnd()-.5)*32,y+(rnd()-.5)*32);cx.stroke()}
+  for(let i=0;i<18;i++){const x=rnd()*size,y=rnd()*size;cx.fillStyle=`rgba(225,255,255,${.025+rnd()*.08})`;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+5+rnd()*18,y-4-rnd()*10);cx.lineTo(x+2+rnd()*12,y+6+rnd()*12);cx.closePath();cx.fill()}
+ }else if(kind==='concrete'){
+  for(let i=0;i<1500;i++){const a=.025+rnd()*.09;cx.fillStyle=rnd()>.5?`rgba(255,255,255,${a})`:`rgba(36,43,53,${a})`;const r=.5+rnd()*2;cx.beginPath();cx.arc(rnd()*size,rnd()*size,r,0,Math.PI*2);cx.fill()}
+  for(let i=0;i<26;i++){cx.strokeStyle=`rgba(36,43,53,${.06+rnd()*.1})`;cx.lineWidth=.5;cx.beginPath();let x=rnd()*size,y=rnd()*size;cx.moveTo(x,y);for(let k=0;k<3;k++){x+=(rnd()-.5)*13;y+=(rnd()-.5)*13;cx.lineTo(x,y)}cx.stroke()}
  }
  const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(rx,ry);tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);tex.encoding=THREE.sRGBEncoding;return tex;
 }
@@ -648,7 +748,11 @@ const DETAIL_TEXTURES={
  mineRoad:makeLiteDetailTexture('road',128,1,1,2029),
  cave:makeLiteDetailTexture('stone',128,5,2.5,2030),
  wood:makeLiteDetailTexture('wood',128,1.8,1.2,2031),
- paint:makeLiteDetailTexture('paint',64,2,2,2032)
+ paint:makeLiteDetailTexture('paint',64,2,2,2032),
+ metal:makeLiteDetailTexture('metal',128,2.5,1.4,2033),
+ barrel:makeLiteDetailTexture('barrel',128,1.2,1.8,2034),
+ crystal:makeLiteDetailTexture('crystal',128,1,1,2035),
+ concrete:makeLiteDetailTexture('concrete',128,5,5,2036)
 };
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1020);scene.fog=new THREE.Fog(0x0b1020,70,150);
 const cam=new THREE.PerspectiveCamera(55,1,.1,300);
@@ -1165,7 +1269,11 @@ function renderPass(){
 $('passOpen').onclick=()=>{$('passModal').classList.add('on');renderPass()};$('passClose').onclick=()=>$('passModal').classList.remove('on');
 
 /* ---------- Игра ---------- */
-const k={};addEventListener('keydown',e=>{k[e.code]=1;if(e.code==='Space'){e.preventDefault();if(mode==='play'&&P&&cdn<=0)ability(P)}if(e.code==='KeyQ'&&mode==='play'&&P&&cdn<=0)superAttack(P);if(e.code==='KeyR'&&mode==='play'&&P&&cdn<=0){if(P.d.kind==='angel')angelHyper(P);else godHyper(P)}});
+function gameKeyboardIsTyping(e){
+ const el=e&&e.target;
+ return !!(el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName||'')));
+}
+const k={};addEventListener('keydown',e=>{if(gameKeyboardIsTyping(e))return;k[e.code]=1;if(e.code==='Space'){e.preventDefault();if(mode==='play'&&P&&cdn<=0)ability(P)}if(e.code==='KeyQ'&&mode==='play'&&P&&cdn<=0)superAttack(P);if(e.code==='KeyR'&&mode==='play'&&P&&cdn<=0){if(P.d.kind==='angel')angelHyper(P);else godHyper(P)}});
 addEventListener('keyup',e=>k[e.code]=0);
 const joy={on:false,id:null,cx:0,cy:0,x:0,y:0};let mobileHandbrake=false;
 let P,E,cdn=0,over=false,T=0,lastHit=0,shake=0,mines=[],missiles=[],fx=[],fireZones=[],camT={x:0,z:0},cinematic=null,hyperCam=null,shadowClone=null,astroFx=null,rageBull=null;
@@ -1533,7 +1641,7 @@ R.domElement.addEventListener('pointermove',ev=>{if(!lifeCamDrag||ev.pointerId!=
 R.domElement.addEventListener('pointerup',ev=>{if(!lifeCamDrag||ev.pointerId!==lifeCamDrag.id)return;const tap=!lifeCamDrag.moved;lifeCamDrag=null;if(tap&&mode==='play'&&P&&!over&&cdn<=0)swordSwing(P)});
 R.domElement.addEventListener('pointercancel',ev=>{if(lifeCamDrag&&ev.pointerId===lifeCamDrag.id)lifeCamDrag=null});
 R.domElement.addEventListener('lostpointercapture',ev=>{if(lifeCamDrag&&ev.pointerId===lifeCamDrag.id)lifeCamDrag=null});
-addEventListener('keydown',e=>{if(e.code==='KeyF'&&mode==='play'&&P&&!over&&cdn<=0)swordSwing(P)});
+addEventListener('keydown',e=>{if(gameKeyboardIsTyping(e))return;if(e.code==='KeyF'&&mode==='play'&&P&&!over&&cdn<=0)swordSwing(P)});
 function superAttack(c){
  if(!c||c.dead||c.ult<100||over||c.robot||c.storm)return;const e=foe(c),d=c.d;if(c.giantT>0||c.hammer)return;
  if(d.kind==='venom'&&c.normalUlts<3&&Math.hypot(e.x-c.x,e.z-c.z)>40)return;
@@ -1595,9 +1703,9 @@ function drive(c,thr,st,dt){
 
   // Сохраняем мировую скорость: кузов может повернуть раньше, чем успеют повернуть колёса.
   let vx=Math.sin(c.th)*c.s+c.kx,vz=Math.cos(c.th)*c.s+c.kz;
-  if(thr>0)c.s+=ac*dt*thr*(matchMode==='life'?.36:1)*(matchMode==='life'&&(life.weather?.kind==='snow'||life.weather?.kind==='storm')?.88:1);
+  if(thr>0)c.s+=ac*dt*thr*(matchMode==='life'?.36:1)*(matchMode==='life'&&(life.weather?.kind==='snow'||life.weather?.kind==='storm'||life.weather?.season==='winter')?.88:1);
   else if(thr<0){if(c.s>1)c.s-=42*dt;else c.s-=20*dt;}
-  else c.s-=Math.sign(c.s)*Math.min(Math.abs(c.s),(c.robot?45:5.5)*dt);
+  else c.s-=Math.sign(c.s)*Math.min(Math.abs(c.s),(c.robot?45:(matchMode==='life'?2.2:5.5))*dt);
   c.s=cl(c.s,-mx*.38,mx);
 
   const speed=Math.hypot(vx,vz),grip=c.robot?1:(c.d.grip||.8);
@@ -1611,7 +1719,7 @@ function drive(c,thr,st,dt){
   // Проекция скорости на новое направление. При ручнике и малом сцеплении боковая скорость затухает медленнее.
   const fwdX=Math.sin(c.th),fwdZ=Math.cos(c.th),rightX=Math.cos(c.th),rightZ=-Math.sin(c.th);
   let forward=vx*fwdX+vz*fwdZ,side=vx*rightX+vz*rightZ;
-  const wx=matchMode==='life'?(life.weather?.kind==='rain'||life.weather?.kind==='storm'?.78:life.weather?.kind==='snow'?.58:1):1;const sx=matchMode==='life'&&life.weather?.season==='winter'?.82:1;const slipGrip=c.robot?1:cl(grip*wx*sx*(handbrake?.16:1),.06,1);
+  const wx=matchMode==='life'?(life.weather?.kind==='rain'||life.weather?.kind==='storm'?.74:life.weather?.kind==='snow'?.68:1):1;const sx=matchMode==='life'&&life.weather?.season==='winter'?.43:1;const slipGrip=c.robot?1:cl(grip*wx*sx*(handbrake?.16:1),.06,1);
   side*=Math.exp(-(2.2+slipGrip*15)*dt);
   forward+=(c.s-forward)*(1-Math.exp(-(matchMode==='life'?40:5)*dt));
   vx=fwdX*forward+rightX*side;vz=fwdZ*forward+rightZ*side;
@@ -1732,7 +1840,7 @@ let lifePinchStart=0,lifePinchDist=0;
 let lifeCamYawOffset=0,lifeCamPitchOffset=0,lifeCamDrag=null;
 function setLifeZoom(v){lifeZoom=cl(v,.62,1.72)}
 addEventListener('wheel',e=>{if(matchMode==='life'&&mode==='play'){setLifeZoom(lifeZoom+(e.deltaY>0?.08:-.08));e.preventDefault()}},{passive:false});
-addEventListener('keydown',e=>{if(matchMode==='life'&&mode==='play'&&!e.repeat){if(e.code==='NumpadAdd'||e.code==='Equal')setLifeZoom(lifeZoom-.08);if(e.code==='NumpadSubtract'||e.code==='Minus')setLifeZoom(lifeZoom+.08)}});
+addEventListener('keydown',e=>{if(gameKeyboardIsTyping(e))return;if(matchMode==='life'&&mode==='play'&&!e.repeat){if(e.code==='NumpadAdd'||e.code==='Equal')setLifeZoom(lifeZoom-.08);if(e.code==='NumpadSubtract'||e.code==='Minus')setLifeZoom(lifeZoom+.08)}});
 
 
 function updateSpeedometer(c){
@@ -1811,7 +1919,7 @@ function step(dt){
   for(const c of activeCars()){
     c.g.position.set(c.x,(c.dive?Math.sin((1.8-c.dive.t)/1.8*Math.PI)*8:(c.hover>0?Math.sin((1-c.hover)*Math.PI)*3.2:0))+(c.flyH||0)+(c.air||0)+(c.gy||0),c.z);c.g.rotation.y=c.th+(c.d.kind==='shadow'?cl(c.s/20,-1,1)*.09:0);if(c.rarityWheelie>0){c.rarityWheelie=Math.max(0,c.rarityWheelie-dt);c.g.rotation.x=-.48*(c.rarityWheelie/2.8);}else c.g.rotation.x=0;
     {const eh=c.hit>0?0x331010:(c.d.kind==='god'?0x7a6a3a:0);c.g.userData.paint.emissive.setHex(eh);if(c.g.userData.paint2)c.g.userData.paint2.emissive.setHex(eh)}
-    if(matchMode==='life')lifeVisTilt(c);
+    if(matchMode==='life')lifeVisTilt(c,dt);
     c.sh.visible=c.shd>0;if(c.shd>0)c.sh.material.opacity=.2+.12*Math.sin(T*14);
   }
   for(const c of activeCars()){
@@ -2135,7 +2243,7 @@ function useEmote(i){
 }
 function toggleEmoPanel(){if(mode!=='play')return;emoPanelOpen=!emoPanelOpen;$('emoPanel').classList.toggle('open',emoPanelOpen)}
 $('emoBtn').onclick=toggleEmoPanel;
-addEventListener('keydown',e=>{if(mode!=='play'||e.repeat)return;if(/^Digit[1-5]$/.test(e.code))useEmote(+e.code[5]-1);else if(e.code==='KeyE')toggleEmoPanel()});
+addEventListener('keydown',e=>{if(gameKeyboardIsTyping(e)||mode!=='play'||e.repeat)return;if(/^Digit[1-5]$/.test(e.code))useEmote(+e.code[5]-1);else if(e.code==='KeyE')toggleEmoPanel()});
 /* ---------- Эмоции: лобби (магазин и выбор) ---------- */
 function carEmoHtml(d){return `<div class="ab"><b>🎭 Эмоции машины</b> <small>(нельзя менять)</small>`+CAR_EMO[d.kind].map((e,i)=>`<button class="cem" data-ce="${i}">${emoIconHtml(e.i)} ${e.n} · ▶</button>`).join('')+`</div>`}
 function previewEmo(spec,hideModal){
@@ -2240,7 +2348,20 @@ $('gear').onclick=()=>{$('setModal').classList.add('on');applyUi()};
 $('setClose').onclick=()=>$('setModal').classList.remove('on');
 const bindSeg=(id,key,conv)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{save[key]=conv(b.dataset.v);persist();applyUi()});
 bindSeg('segUi','ui',v=>v);bindSeg('segCam','camMode',v=>v);bindSeg('segBtn','btn',v=>+v);bindSeg('segGas','autoGas',v=>+v);
-$('setFull').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else (d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch(e){}};
+async function toggleGameFullscreen(){
+ try{
+  const active=document.fullscreenElement||document.webkitFullscreenElement;
+  if(active){const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document);}
+  else{
+   const root=document.documentElement;const request=root.requestFullscreen||root.webkitRequestFullscreen;
+   if(!request){const msg='Полноэкранный режим не поддерживается этим браузером. Попробуй открыть игру в Chrome.';if(typeof lifeToast==='function'&&life.on)lifeToast(msg,3500);else console.warn(msg);return}
+   await request.call(root,{navigationUI:'hide'});
+  }
+ }catch(error){const msg='Не удалось включить полный экран: '+(error&&error.message||'браузер запретил действие');if(typeof lifeToast==='function'&&life.on)lifeToast(msg,3500);else console.warn(msg)}
+}
+function updateFullscreenButtons(){const active=!!(document.fullscreenElement||document.webkitFullscreenElement);for(const id of ['fullScreenLobby','fullScreenHud']){const b=$(id);if(b){b.textContent=active?'↙':'⛶';b.title=active?'Выйти из полного экрана':'Во весь экран';b.setAttribute('aria-label',b.title)}}}
+$('setFull').onclick=toggleGameFullscreen;$('fullScreenLobby').onclick=toggleGameFullscreen;$('fullScreenHud').onclick=toggleGameFullscreen;
+document.addEventListener('fullscreenchange',updateFullscreenButtons);document.addEventListener('webkitfullscreenchange',updateFullscreenButtons);
 (function(){
   const zone=$('joyZone'),base=$('joyBase'),thumb=$('joyThumb'),R_=58;
   const upd=ev=>{let dx=ev.clientX-joy.cx,dy=ev.clientY-joy.cy;const d=Math.hypot(dx,dy),lim=R_*save.btn;if(d>lim){dx*=lim/d;dy*=lim/d}joy.x=dx/lim;joy.y=dy/lim;thumb.style.transform=`translate(${dx}px,${dy}px)`};
@@ -2274,9 +2395,10 @@ const LIFE_RECIPES=[
  {id:'pickaxe',name:'Кирка',icon:'⛏️',desc:'Добывает руду в шахтах и разбивает рудные стены. Прочность: 18 ударов.',cost:{metal:28,fuel:8,crystal:4},uses:18},
  {id:'crowbar',name:'Одноразовый лом',icon:'🗝️',desc:'Очень дорогой инструмент: один раз отключает защиту чужого гаража и позволяет проникнуть внутрь за складом.',cost:{metal:90,fuel:45,crystal:30},uses:1}
 ];
-const life={on:false,world:null,built:false,garages:[],bots:0,target:28,tT:0,respawns:[],endT:0,saveT:0,hudT:0,mapT:0,toasts:[],nodes:[[],[],[]],lastRes:0,playerItems:{},charges:[],workshop:null,wallet:{diamonds:0,emeralds:0},mines:[],mineWalls:[],caravan:null,caravanTimer:210,marketListings:[],marketBotTimer:75,clanMain:{},weather:{kind:"clear",time:"day",season:"summer"},weatherUiT:0};
+const life={on:false,world:null,built:false,garages:[],bots:0,target:28,tT:0,respawns:[],endT:0,saveT:0,hudT:0,mapT:0,toasts:[],nodes:[[],[],[]],lastRes:0,playerItems:{},charges:[],workshop:null,wallet:{diamonds:0,emeralds:0},mines:[],mineWalls:[],caravan:null,caravanTimer:210,marketListings:[],marketBotTimer:75,clanMain:{},weather:{kind:"clear",time:"day",season:"winter"},weatherUiT:0};
+let lifeBaseTerrainColors=null,lifeTreeSeasonData=[],lifeTreeCrownMesh=null,lifeSeasonFlowers=null,lifeSkyGroup=null,lifeSkyStars=null,lifeMoon=null,lifeAutumnLeaves=null,lifeAutumnLeafPositions=null;
 // Online foundation: server presence, remote-car rendering, room chat and shared caravan schedule.
-const NET={socket:null,connected:false,joined:false,pendingJoin:false,playerId:null,isLeader:false,playerCount:0,botCount:0,totalCount:0,maxPlayers:50,humanLimit:50,nextCaravanAt:Date.now()+210000,caravan:null,remote:new Map(),bots:new Map(),botGarages:new Map(),botResources:[],botStates:{},wars:[],clanRelations:{},poseTimer:0,proposingCaravan:false};
+const NET={socket:null,connected:false,joined:false,pendingJoin:false,playerId:null,isLeader:false,playerCount:0,botCount:0,totalCount:0,maxPlayers:50,humanLimit:50,nextCaravanAt:Date.now()+210000,caravan:null,remote:new Map(),bots:new Map(),botGarages:new Map(),botResources:[],botStates:{},wars:[],clanRelations:{},environment:null,serverTimeOffset:0,poseTimer:0,proposingCaravan:false};
 const NET_SERVER_MODE=location.protocol!=='file:'&&typeof window.io==='function';
 let lifeWorldMem=null;
 const lifeGhost={dead:true,hp:1,max:1,x:0,z:0,th:0,s:0,kx:0,kz:0,r:2,cloak:0,frozen:0,burn:0,shd:0,flyH:0,godH:0,giantT:0,hyperBuff:0,nit:0,ram:null,held:0,air:0,slow:0,wheelDamage:0,id:-1,healing:false,hit:0,g:new THREE.Group(),sh:null,d:{kind:'common',mass:1,dmg:1,spd:10,pw:0,sc:1},body:null};
@@ -2303,14 +2425,31 @@ function heightRaw(x,z){
  return h}
 let LH=null;
 function lifeBuildHeights(){if(LH)return;LH=new Float32Array((LN+1)*(LN+1));for(let j=0;j<=LN;j++)for(let i=0;i<=LN;i++)LH[j*(LN+1)+i]=heightRaw(-LW+i*LCELL,-LW+j*LCELL)}
+// Общая геометрическая маска шахты используется физикой, водой и камерой.
+// Въезд начинается чуть раньше портала, поэтому мелководье не может поднять машину обратно на поверхность.
+function lifeMineZoneAt(x,z){
+ if(!life||!life.mines)return null;
+ for(const mn of life.mines){const dx=x-mn.x,dz=z-mn.z;
+  if(dz>=-18&&dz<=205&&Math.abs(dx)<=9.6)return{kind:'shaft',mine:mn,floorY:mn.y-42*cl(Math.max(0,dz)/195,0,1)+.16};
+  if(dz>170&&dz<342){const ex=dx/61,ez=(dz-255)/83,r2=ex*ex+ez*ez;if(r2<=1.02)return{kind:'chamber',mine:mn,floorY:mn.y-41.84,r2};}
+ }
+ return null;
+}
+function lifeGarageGroundAt(x,z,terrain){
+ if(!life||!life.garages||!life.garages.length)return terrain;
+ let out=terrain;
+ for(const g of life.garages){const base=Number.isFinite(g.baseY)?g.baseY:(Number.isFinite(g.gy)?g.gy:null);if(base===null)continue;
+  const d=Math.hypot(x-g.x,z-g.z),flatR=g.R+.35,blendR=flatR+4.2;if(d>=blendR)continue;
+  const deckY=base+.43;
+  if(d<=flatR)out=deckY;
+  else{const t=1-sstep(flatR,blendR,d),candidate=terrain+(deckY-terrain)*t;out=Math.max(out,candidate)}
+ }
+ return out;
+}
 function hAt(x,z){const fx=(x+LW)/LCELL,fz=(z+LW)/LCELL;let i=Math.floor(fx),j=Math.floor(fz);if(i<0)i=0;else if(i>=LN)i=LN-1;if(j<0)j=0;else if(j>=LN)j=LN-1;
  const u=cl(fx-i,0,1),v=cl(fz-j,0,1),W=LN+1,a=LH[j*W+i],b=LH[j*W+i+1],c=LH[(j+1)*W+i],d=LH[(j+1)*W+i+1];const terrain=a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
- // Шахтный пол — не только декорация: физика машин получает стабильную высоту дороги.
- if(life&&life.mines&&life.mines.length){for(const mn of life.mines){const dx=x-mn.x,dz=z-mn.z;
-  if(dz>=-4&&dz<=205&&Math.abs(dx)<=8.45)return mn.y-42*cl(dz/195,0,1);
-  if(dz>170&&dz<340){const ex=dx/61,ez=(dz-255)/83;if(ex*ex+ez*ez<=.9)return mn.y-42;}
- }}
- return terrain}
+ const mineZone=lifeMineZoneAt(x,z);if(mineZone)return mineZone.floorY;
+ return lifeGarageGroundAt(x,z,terrain)}
 const WATER_Y=-.5;
 const C3=h=>new THREE.Color(h).convertSRGBToLinear();
 function terrainColor(x,z,h,out){
@@ -2351,7 +2490,7 @@ function lifeBuildWorld(){
  // рельеф
  const g=new THREE.PlaneGeometry(LW*2,LW*2,LN,LN);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=new Float32Array(p.count*3),tc={r:0,g:0,b:0};
  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=LH[((Math.round((z+LW)/LCELL))*(LN+1))+Math.round((x+LW)/LCELL)];p.setY(i,h);terrainColor(x,z,h,tc);col[i*3]=tc.r;col[i*3+1]=tc.g;col[i*3+2]=tc.b}
- g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));lifeBaseTerrainColors=col.slice();g.computeVertexNormals();
  terrMesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,map:DETAIL_TEXTURES.terrain}));terrMesh.receiveShadow=true;terrMesh.frustumCulled=false;lifeGroup.add(terrMesh);
  waterMesh=new THREE.Mesh(new THREE.PlaneGeometry(LW*2,LW*2),new THREE.MeshPhongMaterial({color:0x2f8fcf,transparent:true,opacity:.8,shininess:90,specular:0x99ddff,depthWrite:false}));waterMesh.rotation.x=-Math.PI/2;waterMesh.position.y=WATER_Y;waterMesh.frustumCulled=false;lifeGroup.add(waterMesh);
  // миникарта
@@ -2368,14 +2507,18 @@ function lifeBuildWorld(){
  const crownG=new THREE.ConeGeometry(2,6,7);crownG.translate(0,5,0);
  const tm=new THREE.InstancedMesh(trunkG,new THREE.MeshLambertMaterial({color:C3(0x6b4a2b),map:DETAIL_TEXTURES.wood}),trees.length),cm=new THREE.InstancedMesh(crownG,new THREE.MeshLambertMaterial({color:0xffffff}),trees.length);
  trees.forEach((t,i)=>{const h=hAt(t[0],t[1]);setInst(tm,i,t[0],h-.2,t[1],t[2],t[3]*6);setInst(cm,i,t[0],h-.2,t[1],t[2],t[3]*6);cm.setColorAt(i,C3(0x2f7a32).lerp(C3(0x1f5a2a),t[3]).lerp(C3(0x6aa83c),t[3]>.85?.5:0));addOb(t[0],t[1],.55*t[2],0,{meshes:[tm,cm],index:i})});
- [tm,cm].forEach(m=>{m.frustumCulled=false;lifeGroup.add(m)});treeMesh=[tm,cm];
+ [tm,cm].forEach(m=>{m.frustumCulled=false;lifeGroup.add(m)});treeMesh=[tm,cm];lifeTreeSeasonData=trees;lifeTreeCrownMesh=cm;
  const cacG=new THREE.CylinderGeometry(.42,.5,3.4,7);cacG.translate(0,1.7,0);
  const am=new THREE.InstancedMesh(cacG,Lm(0x4c9a4a),cacti.length);cacti.forEach((t,i)=>{setInst(am,i,t[0],hAt(t[0],t[1])-.1,t[1],t[2],0);addOb(t[0],t[1],.6*t[2],2,{meshes:[am],index:i})});am.frustumCulled=false;lifeGroup.add(am);
  const rkG=new THREE.DodecahedronGeometry(1,0),rm=new THREE.InstancedMesh(rkG,new THREE.MeshLambertMaterial({color:C3(0x8c8a84),map:DETAIL_TEXTURES.stone}),rocks.length);
  rocks.forEach((t,i)=>{const h=hAt(t[0],t[1]);setInst(rm,i,t[0],h+t[2]*.3,t[1],t[2],t[0]);rm.setColorAt(i,C3(0x9a9790).lerp(C3(0x6e6b66),lh(i,3)));addOb(t[0],t[1],t[2]*.85,1,{meshes:[rm],index:i})});rm.frustumCulled=false;lifeGroup.add(rm);
  // ресурсы
- const geo=[new THREE.BoxGeometry(1.6,1.1,1.3),new THREE.CylinderGeometry(.55,.55,1.2,10),new THREE.OctahedronGeometry(.9,0)];
- const mat=[new THREE.MeshLambertMaterial({color:C3(0x9aa6b5),emissive:0x1d2430}),new THREE.MeshLambertMaterial({color:C3(0xe0502a),emissive:0x401208}),new THREE.MeshLambertMaterial({color:C3(0x45e6ff),emissive:0x0a5d6e})];
+ const geo=[new THREE.BoxGeometry(1.6,1.1,1.3),new THREE.CylinderGeometry(.55,.55,1.2,14),new THREE.OctahedronGeometry(.9,0)];
+ const mat=[
+  new THREE.MeshStandardMaterial({color:0xb8c3d0,map:DETAIL_TEXTURES.metal,metalness:.52,roughness:.48}),
+  new THREE.MeshStandardMaterial({color:0xc95534,map:DETAIL_TEXTURES.barrel,metalness:.28,roughness:.56,emissive:0x250905}),
+  new THREE.MeshPhysicalMaterial({color:0x75eaff,map:DETAIL_TEXTURES.crystal,metalness:.16,roughness:.2,clearcoat:.85,clearcoatRoughness:.16,emissive:0x075064,emissiveIntensity:.34})
+ ];
  resMesh=geo.map((gg,t)=>{const m=new THREE.InstancedMesh(gg,mat[t],NCAP[t]);m.frustumCulled=false;m.count=NCAP[t];for(let i=0;i<NCAP[t];i++)setInst(m,i,0,-50,0,.001,0);lifeGroup.add(m);return m});
  const want=[120,90,70],R1=rng(4242);
  // Ресурсы появляются группами-месторождениями, а не равномерно рассыпаются по всей карте.
@@ -2395,10 +2538,24 @@ function lifeBuildWorld(){
    else if(dz>205&&dz<315){const ex=dx/61,ez=(dz-255)/83,r=ex*ex+ez*ez;if(r<1) {blend=1-sstep(.72,1,r);depth=-42;}}
    if(blend>.001){const idx=j*(LN+1)+i;LH[idx]+=depth*blend;pos.setY(idx,LH[idx]);}
   }}terrMesh.geometry.attributes.position.needsUpdate=true;terrMesh.geometry.computeVertexNormals();
-  // Освобождаем сам спуск от обычных поверхностных препятствий.
-  for(let q=0;q<OBR.length;q++){for(const mn of life.mines){const dx=OBX[q]-mn.x,dz=OBZ[q]-mn.z;if(OBK[q]!==4&&Math.abs(dx)<13&&dz>0&&dz<205){OBR[q]=0;break}}}
+  // Освобождаем спуск и камеру от обычных поверхностных препятствий.
+  for(let q=0;q<OBR.length;q++){for(const mn of life.mines){const dx=OBX[q]-mn.x,dz=OBZ[q]-mn.z;const inShaft=dz>=-22&&dz<=210&&Math.abs(dx)<14;const ex=dx/66,ez=(dz-255)/88,inChamber=ex*ex+ez*ez<1.12;if(OBK[q]!==4&&(inShaft||inChamber)){OBR[q]=0;break}}}
+  // Вода получает отверстия над шахтными въездами и камерой. Иначе прозрачная водная
+  // плоскость визуально и по глубине перекрывает спуск, хотя под ней уже есть тоннель.
+  lifeRebuildWaterForMines();
  }
+ lifeCreateSeasonObjects();
  life.built=true}
+function lifeWaterHoleAt(x,z){for(const mn of life.mines){const dx=x-mn.x,dz=z-mn.z;if(dz>=-24&&dz<=214&&Math.abs(dx)<14.5)return true;const ex=dx/67,ez=(dz-255)/89;if(ex*ex+ez*ez<1.16)return true}return false}
+function lifeRebuildWaterForMines(){
+ if(!waterMesh||!life.mines.length)return;
+ const geo=new THREE.PlaneGeometry(LW*2,LW*2,LN,LN);geo.rotateX(-Math.PI/2);const indices=[];const row=LN+1;
+ for(let j=0;j<LN;j++)for(let i=0;i<LN;i++){
+  const x=-LW+(i+.5)*LCELL,z=-LW+(j+.5)*LCELL;if(lifeWaterHoleAt(x,z))continue;
+  const a=j*row+i,b=(j+1)*row+i,c=(j+1)*row+i+1,d=j*row+i+1;indices.push(a,b,d,b,c,d);
+ }
+ geo.setIndex(indices);geo.computeVertexNormals();waterMesh.geometry.dispose();waterMesh.geometry=geo;
+}
 // ---------- гаражи ----------
 const gMat={};const gm=(k,f)=>gMat[k]||(gMat[k]=f());
 const clanCol=c=>c==null?0xcfd3da:LCLANS[c].c;
@@ -2406,27 +2563,38 @@ function mkGarageMesh(g){
  const grp=new THREE.Group(),R=g.R,col=clanCol(g.clan);
  const conc=gm('conc',()=>new THREE.MeshLambertMaterial({color:C3(0x8d929b)})),dark=gm('dark',()=>new THREE.MeshLambertMaterial({color:C3(0x3b404a)})),cm=gm('c'+col,()=>new THREE.MeshLambertMaterial({color:C3(col),emissive:C3(col).multiplyScalar(.25)})),cb=gm('cb'+col,()=>new THREE.MeshBasicMaterial({color:C3(col),side:THREE.DoubleSide}));
  const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;grp.add(o);return o};
- const base=new THREE.Mesh(new THREE.CylinderGeometry(R,R+1.2,3.2,28),conc);base.position.y=-1.3;base.receiveShadow=true;grp.add(base);
- const ring=new THREE.Mesh(new THREE.RingGeometry(R-1.4,R-.7,40),cb);ring.rotation.x=-Math.PI/2;ring.position.y=.31;grp.add(ring);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(R,R+1.2,3.2,36),conc);base.position.y=-1.3;base.receiveShadow=true;grp.add(base);
+ // Настоящая плоская бетонная площадка поверх основания. hAt() использует ту же высоту,
+ // поэтому колёса машины могут заехать внутрь и устойчиво стоять на полу.
+ const deckMat=gm('garageDeck',()=>new THREE.MeshStandardMaterial({color:0x858e99,map:DETAIL_TEXTURES.concrete,roughness:.94,metalness:.04,side:THREE.DoubleSide}));
+ const deck=new THREE.Mesh(new THREE.CircleGeometry(R+.55,48),deckMat);deck.rotation.x=-Math.PI/2;deck.position.y=.33;deck.receiveShadow=true;grp.add(deck);
+ const deckEdge=new THREE.Mesh(new THREE.TorusGeometry(R+.42,.16,6,48),new THREE.MeshStandardMaterial({color:0x394c5d,metalness:.35,roughness:.55}));deckEdge.rotation.x=Math.PI/2;deckEdge.position.y=.37;grp.add(deckEdge);
+ const bayMat=gm('garageBay',()=>new THREE.MeshLambertMaterial({color:0xd5dce4,transparent:true,opacity:.72}));
+ B(.13,.035,R*.78,bayMat,-R*.28,.365,-R*.02);B(.13,.035,R*.78,bayMat,R*.28,.365,-R*.02);B(R*.58,.035,.13,bayMat,0,.365,R*.34);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(R-1.4,R-.7,40),cb);ring.rotation.x=-Math.PI/2;ring.position.y=.39;grp.add(ring);
  const shield=new THREE.Mesh(new THREE.TorusGeometry(R+.9,.18,8,48),new THREE.MeshBasicMaterial({color:0x65cfff,transparent:true,opacity:.28}));shield.rotation.x=Math.PI/2;shield.position.y=.65;grp.add(shield);grp.userData.shield=shield;
  B(R*1.55,5,.8,conc,0,2.5,-R*.55);B(.8,5,R*1.1,conc,-R*.78,2.5,-R*.05);B(.8,5,R*1.1,conc,R*.78,2.5,-R*.05);
  B(R*1.8,.7,R*1.4,dark,0,5.3,-R*.1);B(R*1.8,.25,.9,cm,0,5.8,R*.52);B(R*1.4,1.1,.2,cm,0,3.4,-R*.55+.5);
+ const warmLamp=gm('garageWarmLamp',()=>new THREE.MeshBasicMaterial({color:0xffd58b}));
+ const lampA=B(R*.72,.09,.16,warmLamp,0,4.72,-R*.1);const lampB=B(R*.42,.09,.16,warmLamp,0,4.72,R*.22);
+ lampA.visible=lampB.visible=life.weather?.time==='night';grp.userData.nightLights=[lampA,lampB];
  for(const sx of[-1,1])B(.55,5,.55,dark,sx*R*.8,2.5,R*.5);
  // склад: ящики, бочки, кристаллы
  B(1.6,1.2,1.6,gm('crate',()=>new THREE.MeshLambertMaterial({color:C3(0x7a8594)})),-R*.4,.9,-R*.3);B(1.4,1,1.4,gm('crate',()=>0),-R*.2,.8,-R*.38);
- const bar=gm('barrel',()=>new THREE.MeshLambertMaterial({color:C3(0xd8472a)}));for(let i=0;i<2;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,1.2,10),bar);b.position.set(R*.35+i*.9,.9,-R*.35);grp.add(b)}
- const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.7,0),gm('crys',()=>new THREE.MeshLambertMaterial({color:C3(0x45e6ff),emissive:0x0a5d6e})));cr.position.set(R*.1,1,-R*.4);grp.add(cr);
+ const bar=gm('barrel',()=>new THREE.MeshStandardMaterial({color:0xd45a3c,map:DETAIL_TEXTURES.barrel,metalness:.3,roughness:.52}));const hoop=gm('barrelHoop',()=>new THREE.MeshStandardMaterial({color:0x687583,metalness:.72,roughness:.3}));
+ for(let i=0;i<2;i++){const b=new THREE.Group(),body=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,1.2,16),bar);body.castShadow=true;body.receiveShadow=true;b.add(body);for(const yy of[-.34,.34]){const h=new THREE.Mesh(new THREE.TorusGeometry(.49,.045,5,18),hoop);h.rotation.x=Math.PI/2;h.position.y=yy;b.add(h)}const cap=new THREE.Mesh(new THREE.CircleGeometry(.29,16),hoop);cap.rotation.x=-Math.PI/2;cap.position.y=.605;b.add(cap);b.position.set(R*.35+i*.9,.91,-R*.35);grp.add(b)}
+ const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.7,1),new THREE.MeshPhysicalMaterial({color:0x65eaff,map:DETAIL_TEXTURES.crystal,metalness:.15,roughness:.18,clearcoat:.9,emissive:0x0a5d6e,emissiveIntensity:.32}));cr.position.set(R*.1,1,-R*.4);cr.rotation.set(.2,.45,.1);grp.add(cr);
  // флаг
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,9,6),dark);pole.position.set(R*.8,4.5,R*.5);grp.add(pole);const fl=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.9),cb);fl.position.set(R*.8+1.6,8,R*.5);grp.add(fl);
  // турели
  g.turrets=[];const nT=g.lvl>=3?2:g.lvl>=2?1:0;for(let i=0;i<nT;i++){const t=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.1,.7,10),dark),bar2=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,2.2),conc);bar2.position.set(0,.5,1.1);t.add(b,bar2);t.position.set((i?1:-1)*R*.45,6.0,-R*.1);grp.add(t);g.turrets.push(t)}
  grp.scale.setScalar((g.main?1.48:1)+.12*(g.lvl-1));grp.rotation.y=g.rot;
- const gy=hAt(g.x,g.z);grp.position.set(g.x,gy+.1,g.z);g.gy=gy;return grp}
+ const gy=Number.isFinite(g.baseY)?g.baseY:hAt(g.x,g.z);grp.position.set(g.x,gy+.1,g.z);g.gy=gy;return grp}
 function lifeClanOf(c){return c.clan}
 function garagesOf(clan,car){return life.garages.filter(g=>g.owner===car.id||(clan!=null&&g.clan===clan))}
 function garageValid(x,z){if(!lifeValidLand(x,z))return false;const h=hAt(x,z);for(const[dx,dz]of[[8,0],[-8,0],[0,8],[0,-8]])if(Math.abs(hAt(x+dx,z+dz)-h)>3.2)return false;
  for(const g of life.garages)if(Math.hypot(g.x-x,g.z-z)<90)return false;let bad=false;obNear(x,z,12,q=>{if(Math.hypot(OBX[q]-x,OBZ[q]-z)<OBR[q]+9)bad=true});return!bad}
-function addGarage(clan,ownerId,x,z,lvl,hp,st){const id='g'+Math.random().toString(36).slice(2),isMain=clan!=null&&(!life.clanMain||life.clanMain[clan]===undefined);const g={id,clan,owner:ownerId,x,z,lvl:lvl||1,main:!!isMain,R:isMain?18:12,rot:Math.random()*6.28,st:st||{metal:0,fuel:0,crystal:0},hit:0,atkT:0,tk:0,reg:0,security:180,breachedUntil:0,breachedBy:null,looted:false};if(isMain)life.clanMain[clan]=id;g.max=g.hp0=(g.main?1800:600)+(g.lvl-1)*(g.main?900:450);g.hp=hp!=null?Math.min(hp,g.max):g.max;g.m=mkGarageMesh(g);lifeGroup.add(g.m);life.garages.push(g);return g}
+function addGarage(clan,ownerId,x,z,lvl,hp,st){const id='g'+Math.random().toString(36).slice(2),isMain=clan!=null&&(!life.clanMain||life.clanMain[clan]===undefined);const g={id,clan,owner:ownerId,x,z,baseY:hAt(x,z),lvl:lvl||1,main:!!isMain,R:isMain?18:12,rot:Math.random()*6.28,st:st||{metal:0,fuel:0,crystal:0},hit:0,atkT:0,tk:0,reg:0,security:180,breachedUntil:0,breachedBy:null,looted:false};if(isMain)life.clanMain[clan]=id;g.max=g.hp0=(g.main?1800:600)+(g.lvl-1)*(g.main?900:450);g.hp=hp!=null?Math.min(hp,g.max):g.max;g.m=mkGarageMesh(g);lifeGroup.add(g.m);life.garages.push(g);return g}
 function lifeRemoveGarageMesh(g){if(g.m){lifeGroup.remove(g.m);g.m=null}}
 function canAffordBuild(c){return c.inv.metal>=GCOST.metal&&c.inv.fuel>=GCOST.fuel}
 function garageLimit(c){if(c.clan==null)return 1;const members=racers.filter(q=>!q.dead&&q.clan===c.clan).length;return Math.min(5,1+Math.floor(members/3))}
@@ -2460,9 +2628,16 @@ function lifeSpawnBot(opt){opt=opt||{};let clan=opt.clan;if(clan===undefined)cla
 function lifeToast(t,ms){life.toasts.push({t,e:T+(ms||2600)/1000});const el=$('lifeToast');if(el)lifeRenderToast()}
 function lifeRenderToast(){const el=$('lifeToast');if(!el)return;life.toasts=life.toasts.filter(q=>q.e>T);el.innerHTML=life.toasts.slice(-4).map(q=>'<div>'+q.t+'</div>').join('')}
 
+let lifeChatCollapsed=false;
+function setLifeChatOpen(open){
+ lifeChatCollapsed=!open;const box=$('lifeNetBox'),toggle=$('lifeChatToggle'),input=$('lifeNetInput');
+ if(box)box.style.display=open?'block':'none';if(toggle)toggle.style.display=open?'none':'inline-flex';
+ if(!open&&input&&document.activeElement===input)input.blur();
+ if(!open&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+}
 function netStatus(text){const el=$('lifeNetStatus');if(el)el.textContent=text}
 function netChatAppend(item){const log=$('lifeNetLog');if(!log)return;const row=document.createElement('div');row.style.cssText='padding:3px 0;border-bottom:1px solid #ffffff18;overflow-wrap:anywhere';const who=document.createElement('b');who.style.color=item.senderType==='bot'?'#8fe6b1':'#ffd36a';who.textContent=(item.name||'Игрок')+': ';const msg=document.createElement('span');msg.textContent=String(item.message||'');row.append(who,msg);log.appendChild(row);while(log.children.length>7)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight}
-function netSendChat(){if(!NET.joined||!NET.socket)return;const input=$('lifeNetInput');if(!input)return;const message=input.value.trim();if(!message)return;NET.socket.emit('chat:send',{message});input.value=''}
+function netSendChat(){if(!NET.joined||!NET.socket)return;const input=$('lifeNetInput');if(!input)return;const message=input.value.trim();if(message){NET.socket.emit('chat:send',{message});input.value=''}if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
 function netRemoveRemote(id){const q=NET.remote.get(id);if(!q)return;disposeTree(q.g);NET.remote.delete(id)}
 function netClearRemote(){for(const id of [...NET.remote.keys()])netRemoveRemote(id)}
 function netAddRemoteNameTag(q){
@@ -2506,8 +2681,16 @@ function netUpsertBot(b){
  q.tx=Number.isFinite(+b.x)?+b.x:q.tx;q.tz=Number.isFinite(+b.z)?+b.z:q.tz;q.tth=Number.isFinite(+b.th)?+b.th:q.tth;const botName=String(b.name||'Бот').slice(0,18),botState=b.state||'gather',tagKey=botName+'|'+botState;if(q._tagKey!==tagKey||!q._nameTag){if(q._nameTag){q._nameTag.material?.map?.dispose?.();q._nameTag.material?.dispose?.();q.g.remove(q._nameTag);q._nameTag=null;}q.name=botName;q.state=botState;netAddRemoteNameTag(q);}else q.state=botState;q.hp=+b.hp||0;q.max=+b.max||1;
  const clan=Number.isInteger(b.clan)&&b.clan>=0&&b.clan<6?b.clan:null;if(q.clan!==clan){if(q._clanTag){q.g.remove(q._clanTag);q._clanTag.material?.map?.dispose?.();q._clanTag.material?.dispose?.();q._clanTag=null;}q.clan=clan;lifeAddClanTag(q);}
 }
+function netApplyEnvironment(env){
+ if(!env||typeof env!=='object')return;
+ const serverTime=Number(env.serverTime);if(Number.isFinite(serverTime)&&serverTime>0)NET.serverTimeOffset=serverTime-Date.now();
+ const next={kind: LIFE_WEATHER_LABELS[env.kind]?env.kind:'clear',season:LIFE_SEASON_LABELS[env.season]?env.season:'winter',time:env.time==='night'?'night':'day',weatherStartedAt:Number(env.weatherStartedAt)||0,nextWeatherAt:Number(env.nextWeatherAt)||0,seasonStartedAt:Number(env.seasonStartedAt)||0,nextSeasonAt:Number(env.nextSeasonAt)||0,timeStartedAt:Number(env.timeStartedAt)||0,nextTimeAt:Number(env.nextTimeAt)||0,serverTime:Number.isFinite(serverTime)&&serverTime>0?serverTime:Date.now()+(NET.serverTimeOffset||0)};
+ const prev=NET.environment,changed=!prev||prev.kind!==next.kind||prev.season!==next.season||prev.time!==next.time;
+ NET.environment=next;life.weather={...life.weather,...next};
+ if(changed&&life.on){lifeApplyWeather();if(prev&&NET.joined)lifeToast('🌍 Мир изменился: '+(LIFE_WEATHER_LABELS[next.kind]||'Ясно')+' · '+(LIFE_SEASON_LABELS[next.season]||'Зима')+' · '+(next.time==='night'?'ночь':'день'),2600)}
+}
 function netApplyBotWorld(data){
- if(!data)return;const bots=Array.isArray(data.bots)?data.bots:[];const seen=new Set();for(const b of bots){seen.add(b.id);netUpsertBot(b);}for(const id of [...NET.bots.keys()])if(!seen.has(id))netRemoveBot(id);
+ if(!data)return;if(data.environment)netApplyEnvironment(data.environment);const bots=Array.isArray(data.bots)?data.bots:[];const seen=new Set();for(const b of bots){seen.add(b.id);netUpsertBot(b);}for(const id of [...NET.bots.keys()])if(!seen.has(id))netRemoveBot(id);
  NET.botResources=Array.isArray(data.resources)?data.resources:NET.botResources;NET.botStates=data.botStates||NET.botStates;
  const garages=Array.isArray(data.botGarages)?data.botGarages:[];const gseen=new Set();for(const g of garages){gseen.add(g.id);let q=NET.botGarages.get(g.id);const needsRebuild=!q||q.lvl!==g.lvl||q.main!==!!g.main;if(needsRebuild){if(q&&q.mesh){scene.remove(q.mesh);q.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()})}const model={...g,R:g.main?18:12,rot:0,st:{metal:0,fuel:0,crystal:0},security:0};const mesh=mkGarageMesh(model);scene.add(mesh);q={id:g.id,mesh,lvl:g.lvl,main:!!g.main,clan:g.clan};NET.botGarages.set(g.id,q);}q.x=g.x;q.z=g.z;q.hp=g.hp;q.max=g.max;q.destroyedAt=g.destroyedAt||0;q.mesh.visible=!q.destroyedAt;q.mesh.position.set(g.x,hAt(g.x,g.z)+.12,g.z);}
  for(const id of [...NET.botGarages.keys()])if(!gseen.has(id)){const q=NET.botGarages.get(id);if(q.mesh){scene.remove(q.mesh);q.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()})}NET.botGarages.delete(id);}
@@ -2529,6 +2712,7 @@ function netJoinWorld(){
   sock.on('player:pose',p=>netUpsertRemote(p));
   sock.on('world:players',data=>{if(data&&Array.isArray(data.players))netApplyPlayers(data.players)});
   sock.on('world:bots',data=>netApplyBotWorld(data));
+  sock.on('world:environment',data=>netApplyEnvironment(data&&data.environment));
   sock.on('npc:hit',data=>{if(!P||!life.on||P.dead||!NET.joined)return;const damage=Math.max(1,Math.min(35,Number(data&&data.damage)||1));hurt(P,damage,null,Number(data.x)||P.x,Number(data.z)||P.z);lifeToast('⚠️ '+String(data.botName||'Вражеский бот')+' атакует твою машину!',1200)});
   sock.on('player:left',data=>{if(data&&data.id)netRemoveRemote(data.id);NET.playerCount=Math.max(0,NET.playerCount-1);NET.totalCount=NET.playerCount+NET.botCount;netStatus('Игроки: '+NET.playerCount+'/'+NET.humanLimit+' · боты: '+NET.botCount+' · всего: '+NET.totalCount+'/'+NET.maxPlayers)});
   sock.on('world:count',data=>{NET.playerCount=data.playerCount||0;NET.botCount=Number(data.botCount)||0;NET.totalCount=Number(data.totalCount)||NET.playerCount+NET.botCount;NET.maxPlayers=data.maxPlayers||50;NET.humanLimit=data.humanLimit||50;netStatus('Игроки: '+NET.playerCount+'/'+NET.humanLimit+' · боты: '+NET.botCount+' · всего: '+NET.totalCount+'/'+NET.maxPlayers)});
@@ -2569,30 +2753,118 @@ function lifeLoad(){if(lifeWorldMem)return lifeWorldMem;try{const w=JSON.parse(l
 function lifeClearWorld(){for(const g of life.garages)lifeRemoveGarageMesh(g);life.garages=[];
  for(let t=0;t<3;t++){for(const n of life.nodes[t]){if(n.dyn){n.alive=false;nodeShow(n,false)}else if(!n.alive){n.alive=true;nodeShow(n,true)}}}}
 // ---------- вход / выход ----------
-const LIFE_WEATHERS=[['clear','Ясно'],['rain','Дождь'],['storm','Ливень'],['snow','Снег'],['fog','Туман']];
-const LIFE_SEASONS=['spring','summer','autumn','winter'];
-function lifeOpenWeather(){if(!life.on)return;let m=$('lifeWeatherModal');if(m)m.remove();m=document.createElement('div');m.id='lifeWeatherModal';m.style.cssText='position:fixed;inset:0;z-index:92;background:rgba(3,7,18,.88);display:flex;align-items:center;justify-content:center;padding:12px;color:white;font-family:system-ui';m.innerHTML='<div style="width:min(520px,96vw);background:#17233b;border:2px solid #638fc4;border-radius:16px;padding:18px"><h2>🌦️ Погода и время</h2><p>Погодные условия меняют сцепление и видимость.</p><div id="weatherChoices"></div><button id="weatherClose">Закрыть</button></div>';document.body.appendChild(m);$('weatherClose').onclick=()=>m.remove();const labels={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};const draw=()=>{const w=life.weather;$('weatherChoices').innerHTML='<h3>Погода</h3>'+LIFE_WEATHERS.map(([id,n])=>'<button data-weather="'+id+'" style="margin:4px;padding:9px" '+(w.kind===id?'disabled':'')+'>'+n+'</button>').join('')+'<h3>Время суток</h3><button data-time="day">☀️ День</button> <button data-time="night">🌙 Ночь</button><h3>Время года</h3>'+LIFE_SEASONS.map(id=>'<button data-season="'+id+'" style="margin:4px" '+(w.season===id?'disabled':'')+'>'+labels[id]+'</button>').join('')+'<p style="color:#b9c7d9">Сейчас: '+LIFE_WEATHERS.find(x=>x[0]===w.kind)[1]+' · '+(w.time==='night'?'Ночь':'День')+' · '+labels[w.season]+'</p>'};draw();m.onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=life.weather;if(b.dataset.weather)w.kind=b.dataset.weather;if(b.dataset.time)w.time=b.dataset.time;if(b.dataset.season)w.season=b.dataset.season;lifeApplyWeather();draw();lifeSave()}}
-function lifeApplyWeather(){if(!life.on)return;const w=life.weather||{};const night=w.time==='night',winter=w.season==='winter';const rain=w.kind==='rain'||w.kind==='storm';const fog=w.kind==='fog';scene.background.setHex(night?0x071020:(fog?0x9aa8b4:winter?0xb8c8d8:0x87b6dc));scene.fog.color.setHex(night?0x071020:(fog?0xaab5bd:winter?0xb8c8d8:0x87b6dc));scene.fog.near=fog?35:night?55:95;scene.fog.far=fog?230:night?430:900;hemi.intensity=night?.32:winter?.92:1.12;sun.intensity=night?.12:rain?.62:1.28;sun.color.setHex(night?0x8aa9df:winter?0xdceaff:0xfff4df);
+const LIFE_WEATHERS=[['clear','Ясно'],['rain','Дождь'],['storm','Гроза'],['snow','Снег'],['fog','Туман']];
+const LIFE_SEASONS=['winter','spring','summer','autumn'];
+const LIFE_SEASON_LABELS={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
+const LIFE_WEATHER_LABELS={clear:'Ясно',rain:'Дождь',storm:'Гроза',snow:'Снег',fog:'Туман'};
+function lifeTimeLeft(at){const ms=Math.max(0,(Number(at)||0)-(Date.now()+(NET.serverTimeOffset||0)));const sec=Math.ceil(ms/1000);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function lifeCreateSeasonObjects(){
+ if(!lifeGroup)return;
+ if(!lifeSeasonFlowers){
+  const rnd=rng(73291),count=230,geo=new THREE.SphereGeometry(.16,5,4),mat=new THREE.MeshBasicMaterial({color:0xffffff});
+  lifeSeasonFlowers=new THREE.InstancedMesh(geo,mat,count);let placed=0;
+  for(let i=0;i<count;i++){
+   let x=0,z=0,y=0,ok=false;
+   for(let tries=0;tries<30&&!ok;tries++){x=(rnd()*2-1)*(LW-80);z=(rnd()*2-1)*(LW-80);y=hAt(x,z);ok=y>1.2&&y<18&&biomeField(x,z).ds<.55;}
+   if(!ok){x=(rnd()*2-1)*300;z=(rnd()*2-1)*300;y=hAt(x,z)}
+   const sc=.65+rnd()*.8;setInst(lifeSeasonFlowers,placed++,x,y+.14,z,sc,rnd()*6.28);
+   const palette=[0xffe5a6,0xffa9bd,0xc7b7ff,0xffffff,0xffd1e7];lifeSeasonFlowers.setColorAt(i,C3(palette[Math.floor(rnd()*palette.length)]));
+  }
+  lifeSeasonFlowers.count=placed;lifeSeasonFlowers.instanceMatrix.needsUpdate=true;if(lifeSeasonFlowers.instanceColor)lifeSeasonFlowers.instanceColor.needsUpdate=true;lifeGroup.add(lifeSeasonFlowers);
+ }
+ if(!lifeSkyGroup){
+  lifeSkyGroup=new THREE.Group();
+  const rnd=rng(82411),positions=[];for(let i=0;i<150;i++){const a=rnd()*Math.PI*2,r=260+rnd()*260;positions.push(Math.cos(a)*r,115+rnd()*235,Math.sin(a)*r)}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));lifeSkyStars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xeaf3ff,size:2.1,sizeAttenuation:false,transparent:true,opacity:.9}));lifeSkyGroup.add(lifeSkyStars);
+  lifeMoon=new THREE.Mesh(new THREE.SphereGeometry(12,20,16),new THREE.MeshBasicMaterial({color:0xe4edf8}));lifeMoon.position.set(92,142,-360);lifeSkyGroup.add(lifeMoon);
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(16,16,12),new THREE.MeshBasicMaterial({color:0xa9c9ff,transparent:true,opacity:.09,depthWrite:false}));halo.position.copy(lifeMoon.position);lifeSkyGroup.add(halo);
+  lifeGroup.add(lifeSkyGroup);
+ }
+ if(!lifeAutumnLeaves){
+  const rnd=rng(99173),count=72,positions=[],colors=[];const palette=[0xc8752d,0xe1ad3c,0x9f632f,0xb8a344];
+  for(let i=0;i<count;i++){positions.push((rnd()-.5)*70,rnd()*18,(rnd()-.5)*70);const c=C3(palette[Math.floor(rnd()*palette.length)]);colors.push(c.r,c.g,c.b)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));lifeAutumnLeaves=new THREE.Points(geo,new THREE.PointsMaterial({size:2.8,vertexColors:true,transparent:true,opacity:.92,depthWrite:false,sizeAttenuation:false}));lifeAutumnLeafPositions=positions;lifeGroup.add(lifeAutumnLeaves);
+ }
+}
+function lifeApplySeasonVisuals(season){
+ if(terrMesh&&lifeBaseTerrainColors){
+  const attr=terrMesh.geometry.attributes.color,pos=terrMesh.geometry.attributes.position,arr=attr.array,base=lifeBaseTerrainColors;
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),z=pos.getZ(i),h=pos.getY(i),n=lh(Math.floor(x/17),Math.floor(z/17));let mix=0,tr=base[i*3],tg=base[i*3+1],tb=base[i*3+2],r=tr,g=tg,b=tb;
+   if(season==='winter'){
+    mix=.68+n*.19+(h>18?.08:0);const snowR=.82,snowG=.88,snowB=.95;r=tr*(1-mix)+snowR*mix;g=tg*(1-mix)+snowG*mix;b=tb*(1-mix)+snowB*mix;
+   }else if(season==='spring'){
+    mix=.16;const green=[.24,.43,.19];r=tr*(1-mix)+green[0]*mix;g=tg*(1-mix)+green[1]*mix;b=tb*(1-mix)+green[2]*mix;
+    if(n>.84&&h>1.1&&h<16){const sm=.23;r=r*(1-sm)+.78*sm;g=g*(1-sm)+.84*sm;b=b*(1-sm)+.9*sm;}
+   }else if(season==='autumn'){
+    mix=.24+n*.08;const dry=[.48,.34,.17];r=tr*(1-mix)+dry[0]*mix;g=tg*(1-mix)+dry[1]*mix;b=tb*(1-mix)+dry[2]*mix;
+   }
+   arr[i*3]=r;arr[i*3+1]=g;arr[i*3+2]=b;
+  }
+  attr.needsUpdate=true;terrMesh.geometry.computeVertexNormals();
+ }
+ if(lifeTreeCrownMesh&&lifeTreeSeasonData.length){
+  lifeTreeSeasonData.forEach((t,i)=>{
+   let color;
+   if(season==='winter')color=C3(0xdce8ef).lerp(C3(0xf5f8fb),t[3]*.45);
+   else if(season==='autumn')color=C3(t[3]<.34?0xc87832:t[3]<.68?0xe1aa3c:0xb79a36);
+   else if(season==='spring')color=C3(0x5cae4d).lerp(C3(0x83c95d),t[3]*.35);
+   else color=C3(0x2f7a32).lerp(C3(0x6aa83c),t[3]>.85?.5:t[3]*.18);
+   lifeTreeCrownMesh.setColorAt(i,color);
+  });
+  if(lifeTreeCrownMesh.instanceColor)lifeTreeCrownMesh.instanceColor.needsUpdate=true;
+ }
+ if(lifeSeasonFlowers)lifeSeasonFlowers.visible=season==='spring';
+ if(lifeAutumnLeaves)lifeAutumnLeaves.visible=season==='autumn';
+ if(waterMesh&&waterMesh.material){
+  if(season==='winter'){waterMesh.material.color.setHex(0xb7d8ec);waterMesh.material.opacity=.96;waterMesh.material.shininess=115;waterMesh.material.specular.setHex(0xe4f6ff)}
+  else{waterMesh.material.color.setHex(0x2f8fcf);waterMesh.material.opacity=.8;waterMesh.material.shininess=90;waterMesh.material.specular.setHex(0x99ddff)}
+ }
+}
+function lifeApplyWeather(){
+ if(!life.on)return;
+ const w=life.weather||{},night=w.time==='night',winter=w.season==='winter',rain=w.kind==='rain'||w.kind==='storm',fog=w.kind==='fog';
+ const sky=night?0x071020:fog?0x9aa8b4:winter?0xb8c8d8:w.season==='autumn'?0xb6c0c5:w.season==='spring'?0x9ac9df:0x87b6dc;
+ scene.background.setHex(sky);scene.fog.color.setHex(sky);scene.fog.near=fog?35:night?35:95;scene.fog.far=fog?230:night?360:900;
+ hemi.intensity=night?.22:winter?.88:rain?.82:1.12;sun.intensity=night?.035:rain?.58:1.28;sun.color.setHex(night?0x8aa9df:winter?0xdceaff:0xfff4df);
  document.body.dataset.lifeWeather=w.kind;document.body.dataset.lifeTime=w.time;document.body.dataset.lifeSeason=w.season;
- if(P&&P._lifeLights)P._lifeLights.forEach(l=>l.visible=night);for(const c of racers)if(c!==P&&c._lifeLights)c._lifeLights.forEach(l=>l.visible=night);
+ lifeApplySeasonVisuals(w.season||'summer');
+ if(lifeSkyGroup){lifeSkyGroup.visible=night;if(P)lifeSkyGroup.position.set(P.x,0,P.z)}
+ if(P&&P._lifeLights)P._lifeLights.forEach(l=>l.visible=night);
+ for(const c of racers)if(c!==P&&c._lifeLights)c._lifeLights.forEach(l=>l.visible=night);
+ for(const g of life.garages)if(g.m&&g.m.userData.nightLights)g.m.userData.nightLights.forEach(o=>o.visible=night);
+ for(const g of NET.botGarages.values())if(g.mesh&&g.mesh.userData.nightLights)g.mesh.userData.nightLights.forEach(o=>o.visible=night);
+ if(lifeAutumnLeaves)lifeAutumnLeaves.visible=w.season==='autumn';
+}
+function lifeOpenWeather(){
+ if(!life.on)return;let m=$('lifeWeatherModal');if(m)m.remove();m=document.createElement('div');m.id='lifeWeatherModal';m.style.cssText='position:fixed;inset:0;z-index:92;background:rgba(3,7,18,.88);display:flex;align-items:center;justify-content:center;padding:12px;color:white;font-family:system-ui';
+ m.innerHTML='<div style="width:min(520px,96vw);background:#17233b;border:2px solid #638fc4;border-radius:16px;padding:18px"><h2>🌦️ Погода общего мира</h2><p>Погода, сезон и день/ночь управляются сервером автоматически. Игроки не могут переключать их вручную.</p><div id="weatherReadout" style="background:#0b1428;padding:12px;border-radius:10px;line-height:1.7"></div><button id="weatherClose" type="button">Закрыть</button></div>';
+ document.body.appendChild(m);let timer=0;const draw=()=>{const w=life.weather||{},e=NET.environment||{};const wr=LIFE_WEATHER_LABELS[w.kind]||'Ясно',sr=LIFE_SEASON_LABELS[w.season]||'Зима',tr=w.time==='night'?'Ночь':'День';$('weatherReadout').innerHTML='<b>'+wr+' · '+sr+' · '+tr+'</b><br>Следующая смена погоды через: '+(e.nextWeatherAt?lifeTimeLeft(e.nextWeatherAt):'по серверному расписанию')+'<br>Смена времени суток через: '+(e.nextTimeAt?lifeTimeLeft(e.nextTimeAt):'по серверному расписанию')+'<br>Смена сезона через: '+(e.nextSeasonAt?lifeTimeLeft(e.nextSeasonAt):'15–20 минут')};draw();timer=setInterval(()=>{if(!document.body.contains(m)){clearInterval(timer);return}draw()},1000);$('weatherClose').onclick=()=>{clearInterval(timer);m.remove()};
 }
 function lifeMountHud(){let h=$('lifeHud');if(h)return;h=document.createElement('div');h.id='lifeHud';
  h.style.cssText='position:absolute;left:24px;top:64px;color:#fff;font:700 13px system-ui,Arial;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5;max-width:min(440px,65vw)';
- h.innerHTML='<div id="lhRes" style="background:rgba(10,16,36,.78);padding:6px 10px;border-radius:10px;display:inline-block"></div><div id="lhInfo" style="margin-top:4px;background:rgba(10,16,36,.7);padding:5px 10px;border-radius:10px;display:inline-block"></div><div id="lifeActions" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;pointer-events:auto"><button id="lifeClanBtn" style="padding:8px 11px;background:#4564ac;color:white">Клан</button><button id="lifeBenchBtn" style="padding:8px 11px;background:#b68a35;color:#17120a">Верстак</button><button id="lifeMarketBtn" style="padding:8px 11px;background:#287c91;color:white">Рынок</button><button id="lifeCaravanBtn" style="padding:8px 11px;background:#4b9b88;color:white">Караван</button><button id="lifeWeatherBtn" style="padding:8px 11px;background:#48618b;color:white">Погода</button><button id="lifeExitBtn" style="padding:8px 11px;background:#a83d50;color:white">В лобби</button><button id="lifeUseBtn" style="padding:8px 11px;background:#287c58;color:white">Предмет</button><button id="lifeMedBtn" style="padding:8px 11px;background:#287c58;color:white">Аптечка</button><button id="lifeZoomOut" style="padding:8px 11px;background:#2a3566;color:white">−</button><button id="lifeZoomIn" style="padding:8px 11px;background:#2a3566;color:white">+</button></div>';
+ h.innerHTML='<div id="lhRes" style="background:rgba(10,16,36,.78);padding:6px 10px;border-radius:10px;display:inline-block"></div><div id="lhInfo" style="margin-top:4px;background:rgba(10,16,36,.7);padding:5px 10px;border-radius:10px;display:inline-block"></div><div id="lifeActions" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;pointer-events:auto"><button id="lifeChatToggle" style="display:none;padding:8px 11px;background:#1d7891;color:white">💬 Чат</button><button id="lifeClanBtn" style="padding:8px 11px;background:#4564ac;color:white">Клан</button><button id="lifeBenchBtn" style="padding:8px 11px;background:#b68a35;color:#17120a">Верстак</button><button id="lifeMarketBtn" style="padding:8px 11px;background:#287c91;color:white">Рынок</button><button id="lifeCaravanBtn" style="padding:8px 11px;background:#4b9b88;color:white">Караван</button><button id="lifeWeatherBtn" style="padding:8px 11px;background:#48618b;color:white">🌦 Мир</button><button id="lifeExitBtn" style="padding:8px 11px;background:#a83d50;color:white">В лобби</button><button id="lifeUseBtn" style="padding:8px 11px;background:#287c58;color:white">Предмет</button><button id="lifeMedBtn" style="padding:8px 11px;background:#287c58;color:white">Аптечка</button><button id="lifeZoomOut" style="padding:8px 11px;background:#2a3566;color:white">−</button><button id="lifeZoomIn" style="padding:8px 11px;background:#2a3566;color:white">+</button></div>';
  $('hud').appendChild(h);if($('lifeNetBox'))$('lifeNetBox').style.display='block';
  const mm=document.createElement('canvas');mm.id='lifeMap';mm.width=mm.height=140;mm.style.cssText='position:absolute!important;right:12px!important;top:66px!important;left:auto!important;bottom:auto!important;width:140px!important;height:140px!important;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:#0b1020;pointer-events:none;z-index:3';$('hud').appendChild(mm);miniCtx=mm.getContext('2d');
  const cb=document.createElement('div');cb.id='lifeCaravanBanner';cb.style.cssText='position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:9px 16px;border-radius:12px;background:rgba(110,67,10,.92);border:2px solid #ffd15a;color:#fff;font:800 14px system-ui;display:none;z-index:8;white-space:nowrap;text-shadow:0 1px 3px #000';cb.textContent='🚚 Караван на карте';$('hud').appendChild(cb);
  const t=document.createElement('div');t.id='lifeToast';t.style.cssText='position:absolute;left:50%;top:92px;transform:translateX(-50%);color:#fff;font:800 15px system-ui,Arial;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none;z-index:4';$('hud').appendChild(t);
- const netBox=document.createElement('div');netBox.id='lifeNetBox';netBox.style.cssText='position:absolute;left:12px;bottom:12px;width:min(300px,calc(100vw - 24px));z-index:9;background:rgba(7,13,29,.88);border:1px solid #54729c;border-radius:11px;padding:8px;color:#fff;pointer-events:auto;font:12px system-ui';
- netBox.innerHTML='<div id="lifeNetStatus" style="font-weight:800;color:#8fe7c3;margin-bottom:5px">Подключение…</div><div id="lifeNetLog" style="height:82px;overflow:auto;background:#111b33;border-radius:7px;padding:5px;margin-bottom:5px"></div><div style="display:flex;gap:5px"><input id="lifeNetInput" maxlength="180" placeholder="Сообщение в общий чат…" style="min-width:0;flex:1;padding:7px;border-radius:7px;border:1px solid #52648b;background:#0c1428;color:#fff"><button id="lifeNetSend" style="padding:7px 10px">Отправить</button></div>';
- $('hud').appendChild(netBox);$('lifeNetSend').onclick=netSendChat;$('lifeNetInput').addEventListener('keydown',e=>{if(e.key==='Enter')netSendChat()});
+ const netBox=document.createElement('div');netBox.id='lifeNetBox';netBox.style.cssText='position:absolute;left:12px;bottom:12px;width:min(300px,calc(100vw - 24px));z-index:9;background:rgba(7,13,29,.90);border:1px solid #54729c;border-radius:11px;padding:8px;color:#fff;pointer-events:auto;font:12px system-ui';
+ netBox.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px"><div id="lifeNetStatus" style="font-weight:800;color:#8fe7c3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Подключение…</div><button id="lifeNetClose" type="button" aria-label="Закрыть чат" title="Закрыть чат" style="padding:3px 8px;min-width:28px;background:#34436f;color:#fff">×</button></div><div id="lifeNetLog" style="height:82px;overflow:auto;background:#111b33;border-radius:7px;padding:5px;margin-bottom:5px"></div><div style="display:flex;gap:5px"><input id="lifeNetInput" maxlength="180" autocomplete="off" enterkeyhint="send" placeholder="Сообщение в общий чат…" style="min-width:0;flex:1;padding:7px;border-radius:7px;border:1px solid #52648b;background:#0c1428;color:#fff"><button id="lifeNetSend" type="button" style="padding:7px 10px">Отправить</button></div>';
+ $('hud').appendChild(netBox);
+ const input=$('lifeNetInput');
+ input.addEventListener('focus',()=>{Object.keys(k).forEach(code=>k[code]=0);mobileHandbrake=false});
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();netSendChat()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setLifeChatOpen(false)}});
+ $('lifeNetSend').onclick=netSendChat;
+ $('lifeNetClose').onclick=()=>setLifeChatOpen(false);
+ $('lifeChatToggle').onclick=()=>setLifeChatOpen(true);
+ setLifeChatOpen(!lifeChatCollapsed);
  const b=document.createElement('button');b.id='lifeBtn';b.textContent='🏠';b.style.cssText='position:absolute;right:16px;bottom:210px;width:64px;height:64px;border-radius:50%;border:2px solid #fff;background:rgba(30,60,120,.85);color:#fff;font-size:28px;display:none;z-index:5';b.onclick=lifeAction;b.addEventListener('touchstart',e=>{e.preventDefault();lifeAction()},{passive:false});$('hud').appendChild(b);
  $('lifeClanBtn').onclick=()=>lifeClanModal(()=>{if(P){P.clan=save.lifeClan>=0?save.lifeClan:null;if(P._clanTag){P.g.remove(P._clanTag);P._clanTag=null}lifeAddClanTag(P);lifeToast('Клан изменён: '+(P.clan==null?'Одиночка':LCLANS[P.clan].n));lifeSave()}});
  $('lifeBenchBtn').onclick=lifeOpenWorkshop;$('lifeMarketBtn').onclick=lifeOpenMarket;$('lifeWeatherBtn').onclick=lifeOpenWeather;$('lifeCaravanBtn').onclick=lifeOpenCaravan;$('lifeExitBtn').onclick=toLobby;$('lifeUseBtn').onclick=()=>lifeUseItem();$('lifeMedBtn').onclick=()=>lifeUseItem('medkit');
  $('lifeZoomOut').onclick=()=>setLifeZoom(lifeZoom+.12);$('lifeZoomIn').onclick=()=>setLifeZoom(lifeZoom-.12);
 }
 function lifeAction(){if(!life.on||!P||P.dead)return;const near=life.garages.find(q=>(q.owner===P.id||(q.clan!=null&&q.clan===P.clan))&&Math.hypot(q.x-P.x,q.z-P.z)<q.R+10);const r=near?lifeUpgrade(P):lifeBuild(P);if(r)lifeToast('⚠ '+r)}
-addEventListener('keydown',e=>{if(matchMode==='life'&&mode==='play'&&!e.repeat){
+addEventListener('keydown',e=>{if(!gameKeyboardIsTyping(e)&&matchMode==='life'&&mode==='play'&&!e.repeat){
  if(e.code==='KeyB'||e.code==='KeyU')lifeAction();
  if(e.code==='KeyK')lifeOpenWorkshop();
  if(e.code==='KeyM')lifeOpenMarket();
@@ -2678,7 +2950,7 @@ function startLife(){
  else if(!NET_SERVER_MODE){const n=Math.min(39,life.target-1);for(let i=0;i<n;i++)lifeSpawnBot({})}
  if(!NET_SERVER_MODE)while(racers.length<16)lifeSpawnBot({edge:1});
  $('pn').textContent='Ты · '+P.d.name;$('en').textContent='';$('eb').closest('.bar').style.display='none';initEmotesLife();
- ['lobby','end'].forEach(i=>$(i).classList.remove('on'));$('hud').classList.add('on');lifeMountHud();$('lifeHud').style.display='';if($('lifeNetBox'))$('lifeNetBox').style.display='block';$('lifeMap').style.display='';$('lifeBtn').style.display=save.ui==='mobile'?'block':'none';$('lifeActions').style.display='flex';
+ ['lobby','end'].forEach(i=>$(i).classList.remove('on'));$('hud').classList.add('on');lifeMountHud();$('lifeHud').style.display='';if($('lifeNetBox'))$('lifeNetBox').style.display=lifeChatCollapsed?'none':'block';if($('lifeChatToggle'))$('lifeChatToggle').style.display=lifeChatCollapsed?'inline-flex':'none';$('lifeMap').style.display='';$('lifeBtn').style.display=save.ui==='mobile'?'block':'none';$('lifeActions').style.display='flex';
  life.weather=life.weather||{kind:'clear',time:'day',season:'summer'};lifeApplyWeather();lifeToast('🌍 Ты в мире «Жизнь». Камера: веди мышью или пальцем по свободной части экрана для поворота; колёсико — масштаб.',5200);
  life.lastRes=0;lifeSave();netJoinWorld()}
 const R2near=()=>10+Math.random()*3;
@@ -2693,13 +2965,24 @@ function isFoe(a,b){return a!==b&&!b.dead&&!(a.clan!=null&&a.clan===b.clan)}
 function lifeFoe(c){if(c._fT===T)return c._fv;let best=null,bd=75*75;for(const q of racers){if(q===c||q.dead||(c.clan!=null&&q.clan===c.clan))continue;if(q.cloak>0&&q.bot)continue;const d=(q.x-c.x)**2+(q.z-c.z)**2;if(d<bd){bd=d;best=q}}
  if(!best){lifeGhost.x=c.x+Math.sin(c.th)*40;lifeGhost.z=c.z+Math.cos(c.th)*40;lifeGhost.d=c.d;best=lifeGhost}c._fT=T;c._fv=best;return best}
 function lifeTerrain(c,dt){
- const h=hAt(c.x,c.z),fx=Math.sin(c.th),fz=Math.cos(c.th),hF=hAt(c.x+fx*1.5,c.z+fz*1.5),hB=hAt(c.x-fx*1.5,c.z-fz*1.5),sl=(hF-hB)/3;
- c.slopeA=sl;c.gyT=Math.max(h,WATER_Y-.4);
- if(c.flyH<.5&&!c.hover){const grade=cl(sl,-1.25,1.25);c.s-=grade*5.2*dt;if(Math.abs(grade)>.82&&c.s>0)c.s*=1-Math.min(.22,dt*.8);}
+ const h=hAt(c.x,c.z),fx=Math.sin(c.th),fz=Math.cos(c.th);
+ const sample=(along,side)=>hAt(c.x+fx*along+Math.cos(c.th)*side,c.z+fz*along-Math.sin(c.th)*side);
+ const hF=(sample(2.8,0)+sample(2.0,1.0)+sample(2.0,-1.0))/3,hB=(sample(-2.8,0)+sample(-2.0,1.0)+sample(-2.0,-1.0))/3,sl=(hF-hB)/5.6;
+ const mineZone=lifeMineZoneAt(c.x,c.z),winterIce=life.weather?.season==='winter';c.slopeA=sl;c.gyT=mineZone?h:(winterIce&&h<WATER_Y?WATER_Y+.18:Math.max(h,WATER_Y-.4));
+ // Сглаженный профиль склона: несколько проб усредняются, а гравитация действует
+ // постепенно вдоль направления машины. Вверх ехать тяжелее, вниз — плавно набирать ход.
+ if(c.flyH<.5&&!c.hover){
+  const grade=cl(sl,-.72,.72),traction=cl((c.d.grip||.8)*((life.weather?.kind==='rain'||life.weather?.kind==='storm')?.82:life.weather?.season==='winter'?.52:1),.48,1.05);
+  c.s-=grade*6.4*traction*dt;
+  if(grade>.38&&c.s>0)c.s-=Math.min(c.s,Math.max(0,grade-.38)*1.9*dt);
+  if(grade<-.42&&c.s>0)c.s=Math.min(c.d.spd*1.18,c.s+Math.min(1.2,(-grade-.42)*1.35)*dt);
+ }
  const bf=h<.9?0:biomeField(c.x,c.z).ds;
  if(bf>.5){const f=Math.exp(-.18*dt);c.s*=f}
- if(h<WATER_Y){const dep=cl(WATER_Y-h,0,3),f=Math.exp(-(.16+dep*.22)*dt);c.s*=f;c.kx*=f;c.kz*=f;c.wet=dep;c.splT=(c.splT||0)-dt;if(c.splT<=0&&Math.abs(c.s)>2&&(c.near||c===P)){c.splT=.18;boom(c.x,WATER_Y+.3,c.z,2,0xcfeeff,4)}}else c.wet=0;
- if(c.wet>0&&c.flyH<.5){c.gyT=Math.max(c.gyT,WATER_Y+.2);if(c.s>0)c.s+=Math.min(.65,dt*.8);}
+ // Подземный участок сухой даже если поверхность над ним занята рекой.
+ // Водная плавучесть/торможение применяется только снаружи шахты.
+ if(!mineZone&&h<WATER_Y){const dep=cl(WATER_Y-h,0,3),f=Math.exp(-(.16+dep*.22)*dt);c.s*=f;c.kx*=f;c.kz*=f;c.wet=dep;c.splT=(c.splT||0)-dt;if(c.splT<=0&&Math.abs(c.s)>2&&(c.near||c===P)){c.splT=.18;boom(c.x,WATER_Y+.3,c.z,2,0xcfeeff,4)}}else c.wet=0;
+ if(!mineZone&&!winterIce&&c.wet>0&&c.flyH<.5){c.gyT=Math.max(c.gyT,WATER_Y+.2);if(c.s>0)c.s+=Math.min(.65,dt*.8);}
  // препятствия
  const rr=c.r*.55;
  obNear(c.x,c.z,3.5+rr,q=>{if(OBR[q]<=0)return;const dx=c.x-OBX[q],dz=c.z-OBZ[q],d=Math.hypot(dx,dz)||.01,mr=OBR[q]+rr;if(d>=mr||c.flyH>1.5)return;const nx=dx/d,nz=dz/d;c.x=OBX[q]+nx*mr;c.z=OBZ[q]+nz*mr;
@@ -2712,14 +2995,15 @@ function lifeTerrain(c,dt){
    if(v>4&&T-(c._gt||0)>.45){c._gt=T;const dmg=v*(c.d.dmg||1)*2.2*(c.giantT>0?2:1)*(c.godH>0?4:1);g.hp-=dmg;g.hit=1;g.reg=0;boom(c.x-nx*2,1.6,c.z-nz*2,8,0xffc66a,9);hurt(c,dmg*.04,null);if(c===P||c.near)shake=Math.max(shake,.3);
     if(g.hp<=0){garageDestroy(g,c);return}}c.s*=.4;c.kx+=nx*4;c.kz+=nz*4}}
 }
-function lifeVisTilt(c){
+function lifeVisTilt(c,dt=.016){
  const px=P.dead?camT.x:P.x,pz=P.dead?camT.z:P.z;c.near=Math.hypot(c.x-px,c.z-pz)<230;
  if(!c.dead)c.g.visible=c.near;if(!c.near)return;
- c.gy+=((c.gyT??hAt(c.x,c.z))-c.gy)*Math.min(1,.4);
- const[lx1,lz1]=lw(c,1.4,0),[lx2,lz2]=lw(c,-1.4,0),[fx1,fz1]=lw(c,0,1.8),[fx2,fz2]=lw(c,0,-1.8);
- const pitch=Math.atan((hAt(fx1,fz1)-hAt(fx2,fz2))/3.6),roll=Math.atan((hAt(lx1,lz1)-hAt(lx2,lz2))/2.8);
- const nx=-cl(pitch,-.6,.6),nz=cl(roll,-.5,.5);c.g.rotation.x+=nx-(c._tx||0);c._tx=nx;c.g.rotation.z+=nz-(c._tz||0);c._tz=nz}
-function lifeCamZone(a){for(const mn of life.mines||[]){const dx=a.x-mn.x,dz=a.z-mn.z;if(dz>=-4&&dz<=205&&Math.abs(dx)<7.7)return{kind:'shaft',r2:0};if(dz>170&&dz<340){const ex=dx/61,ez=(dz-255)/83,r2=ex*ex+ez*ez;if(r2<.9)return{kind:'chamber',r2}}}return null}
+ const response=1-Math.exp(-dt*10),ground=c.gyT??hAt(c.x,c.z);c.gy+=(ground-c.gy)*response;
+ const[lx1,lz1]=lw(c,1.4,0),[lx2,lz2]=lw(c,-1.4,0),[fx1,fz1]=lw(c,0,2.4),[fx2,fz2]=lw(c,0,-2.4);
+ const pitch=Math.atan((hAt(fx1,fz1)-hAt(fx2,fz2))/4.8),roll=Math.atan((hAt(lx1,lz1)-hAt(lx2,lz2))/2.8);
+ const targetX=-cl(pitch,-.48,.48),targetZ=cl(roll,-.38,.38);c._tx=(c._tx||0)+(targetX-(c._tx||0))*response;c._tz=(c._tz||0)+(targetZ-(c._tz||0))*response;c.g.rotation.x=c._tx;c.g.rotation.z=c._tz;
+}
+function lifeCamZone(a){const z=lifeMineZoneAt(a.x,a.z);return z?{kind:z.kind,r2:z.r2||0}:null}
 function lifeCam(dt){
  const a=P.dead?P:P,pv=vel(a),sp=Math.hypot(pv.x,pv.z);shake=Math.max(0,shake-dt*2.5);
  const gyP=a.gy||0,pitchScale=cl(1+lifeCamPitchOffset,.58,1.65),mineZone=lifeCamZone(a),inShaft=mineZone?.kind==='shaft',inChamber=mineZone?.kind==='chamber';
@@ -2768,12 +3052,21 @@ function lifeCreateMines(){if(life.mines.length)return;const anchors=[[-470,-420
   const tunnel=new THREE.Mesh(new THREE.CylinderGeometry(9,9,40,12,1,true,0,Math.PI),dark);tunnel.rotation.x=Math.PI/2;tunnel.position.set(0,5,20);grp.add(tunnel);
   // Сплошной наклонный пол шахтного спуска. Его высота совпадает с hAt(), поэтому
   // машина не проваливается сквозь визуальную геометрию и действительно может съехать вниз.
-  const floorVerts=[],floorUvs=[],floorIdx=[],floorSteps=42,floorZ0=-4,floorZ1=205;
+  const floorVerts=[],floorUvs=[],floorIdx=[],floorSteps=48,floorZ0=-18,floorZ1=205;
   for(let iz=0;iz<=floorSteps;iz++){const lz=floorZ0+(floorZ1-floorZ0)*iz/floorSteps,fy=-42*cl(lz/195,0,1)+.16;
    floorVerts.push(-8.35,fy,lz,8.35,fy,lz);floorUvs.push(0,lz/8,1,lz/8);
    if(iz<floorSteps){const a=iz*2,b=a+1,c=a+2,d=a+3;floorIdx.push(a,c,b,b,c,d)}}
   const roadGeo=new THREE.BufferGeometry();roadGeo.setAttribute('position',new THREE.Float32BufferAttribute(floorVerts,3));roadGeo.setAttribute('uv',new THREE.Float32BufferAttribute(floorUvs,2));roadGeo.setIndex(floorIdx);roadGeo.computeVertexNormals();
   const mineFloor=new THREE.Mesh(roadGeo,new THREE.MeshStandardMaterial({color:0x343a43,roughness:.98,map:DETAIL_TEXTURES.mineRoad,side:THREE.DoubleSide}));mineFloor.receiveShadow=true;grp.add(mineFloor);
+  // Непрерывный арочный потолок над спуском. Он начинается за порталом, поэтому
+  // не перекрывает въезд; высота около 9–11 м оставляет запас над машиной.
+  const roofVerts=[],roofUvs=[],roofIdx=[],roofCols=18,roofRows=floorSteps;
+  for(let iz=0;iz<=roofRows;iz++){const lz=floorZ0+(floorZ1-floorZ0)*iz/roofRows,fy=-42*cl(lz/195,0,1)+.16;
+   for(let ix=0;ix<=roofCols;ix++){const lx=-8.5+17*ix/roofCols,arch=Math.sqrt(Math.max(0,1-(lx/8.5)**2));roofVerts.push(lx,fy+9.25+1.85*arch,lz);roofUvs.push(ix/roofCols,lz/12);}
+  }
+  for(let iz=0;iz<roofRows;iz++)for(let ix=0;ix<roofCols;ix++){const a=iz*(roofCols+1)+ix,b=a+1,c=a+roofCols+2,d=a+roofCols+1;roofIdx.push(a,b,d,b,c,d)}
+  const roofGeo=new THREE.BufferGeometry();roofGeo.setAttribute('position',new THREE.Float32BufferAttribute(roofVerts,3));roofGeo.setAttribute('uv',new THREE.Float32BufferAttribute(roofUvs,2));roofGeo.setIndex(roofIdx);roofGeo.computeVertexNormals();
+  const roof=new THREE.Mesh(roofGeo,new THREE.MeshStandardMaterial({color:0x515964,map:DETAIL_TEXTURES.stone,roughness:.98,side:THREE.DoubleSide}));roof.receiveShadow=true;grp.add(roof);
   // Ровный твёрдый пол большой подземной камеры.
   const chamberFloor=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshStandardMaterial({color:0x303741,roughness:.99,map:DETAIL_TEXTURES.cave,side:THREE.DoubleSide}));chamberFloor.rotation.x=-Math.PI/2;chamberFloor.scale.set(57,77,1);chamberFloor.position.set(0,-41.84,255);chamberFloor.receiveShadow=true;grp.add(chamberFloor);
   // Каменные боковые стены вдоль спуска, поставленные по уклону пола.
@@ -2785,7 +3078,7 @@ function lifeCreateMines(){if(life.mines.length)return;const anchors=[[-470,-420
   // Длинный спуск и большая подземная камера (визуально уходит ниже уровня поверхности).
   const rampMat=new THREE.MeshLambertMaterial({color:0x242a32,map:DETAIL_TEXTURES.mineRoad}),caveMat=new THREE.MeshLambertMaterial({color:0x303741,map:DETAIL_TEXTURES.cave,side:THREE.BackSide}),supportMat=new THREE.MeshLambertMaterial({color:0x62472f,map:DETAIL_TEXTURES.wood});
   const ramp=new THREE.Mesh(new THREE.BoxGeometry(15,1,190),rampMat);ramp.position.set(0,-21,115);ramp.rotation.x=.22;grp.add(ramp);
-  const cave=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),caveMat);cave.scale.set(58,24,82);cave.position.set(0,-35,230);grp.add(cave);
+  const caveGeo=new THREE.SphereGeometry(1,28,18,Math.PI*5/3,Math.PI*5/3,0,Math.PI);const cave=new THREE.Mesh(caveGeo,caveMat);cave.scale.set(58,24,82);cave.position.set(0,-35,230);grp.add(cave);
   for(let k=0;k<13;k++){const zc=55+k*12,yy=-4-k*1.65;const beam=new THREE.Mesh(new THREE.BoxGeometry(15,.65,.65),supportMat);beam.position.set(0,yy,zc);grp.add(beam);for(const xx of[-7,7]){const post=new THREE.Mesh(new THREE.BoxGeometry(.55,5,.55),supportMat);post.position.set(xx,yy-2.3,zc);grp.add(post)}}
   for(let k=0;k<34;k++){const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(1.2+Math.random()*2,0),k%9===0?glowE:glowD);crystal.position.set((Math.random()-.5)*82,-18-Math.random()*25,175+Math.random()*100);crystal.rotation.set(Math.random(),Math.random(),Math.random());grp.add(crystal)}
   lifeGroup.add(grp);const mine={id:mi,x,z,y,grp,walls:[],label:'Шахта '+(mi+1),opened:true,depth:260};
@@ -2798,7 +3091,9 @@ function lifeCreateMines(){if(life.mines.length)return;const anchors=[[-470,-420
    addOb(x+px,z+pz,3.35,4,null);
   }
   // Рудные завалы выставляются на высоте нового подземного пола, а не на высоте поверхности.
-  for(let q=0;q<8;q++){const wx=x+(q%4-1.5)*3.7,wz=z+34+Math.floor(q/4)*4,localZ=wz-z,wy=y-42*cl(localZ/195,0,1)+1.7,geo=new THREE.DodecahedronGeometry(2.2+(q%3)*.35,0),mat=new THREE.MeshLambertMaterial({color:q===6?0x246f7c:0x696b70,emissive:q===6?0x073b45:0x080808,map:DETAIL_TEXTURES.stone}),m=new THREE.Mesh(geo,mat);m.position.set(wx,wy,wz);m.scale.set(1.2,.9,1);m.castShadow=true;lifeGroup.add(m);const oi=addOb(wx,wz,2.5,4,null);const w={id:lifeMineSerial++,mine:mi,x:wx,z:wz,y:wy,hp:3+(q%3),max:3+(q%3),mesh:m,ob:oi,kind:q===7?'emerald':q===6?'diamond':(q%4===0?'diamond':'stone'),broken:false};mine.walls.push(w);life.mineWalls.push(w)}
+  for(let q=0;q<8;q++){const wx=x+(q%4-1.5)*3.7,wz=z+34+Math.floor(q/4)*4,localZ=wz-z,wy=y-42*cl(localZ/195,0,1)+1.7,geo=new THREE.DodecahedronGeometry(2.2+(q%3)*.35,0),kind=q===7?'emerald':q===6?'diamond':(q%4===0?'diamond':'stone');
+   const mat=kind==='emerald'?new THREE.MeshStandardMaterial({color:0x44d88b,map:DETAIL_TEXTURES.crystal,metalness:.18,roughness:.22,emissive:0x073c22,emissiveIntensity:.42}):kind==='diamond'?new THREE.MeshStandardMaterial({color:0x70eaff,map:DETAIL_TEXTURES.crystal,metalness:.2,roughness:.2,emissive:0x06465a,emissiveIntensity:.38}):new THREE.MeshStandardMaterial({color:0x777f89,map:DETAIL_TEXTURES.stone,roughness:.97});
+   const m=new THREE.Mesh(geo,mat);m.position.set(wx,wy,wz);m.scale.set(1.2,.9,1);m.rotation.set(Math.random()*.25,Math.random()*Math.PI,Math.random()*.25);m.castShadow=true;lifeGroup.add(m);const oi=addOb(wx,wz,2.5,4,null);const w={id:lifeMineSerial++,mine:mi,x:wx,z:wz,y:wy,hp:3+(q%3),max:3+(q%3),mesh:m,ob:oi,kind,broken:false};mine.walls.push(w);life.mineWalls.push(w)}
   life.mines.push(mine);
  });}
 function lifeAddClanTag(c){if(!c||!c.g||c._clanTag)return;const can=document.createElement('canvas');can.width=256;can.height=64;const cx=can.getContext('2d');cx.fillStyle='rgba(5,10,20,.78)';cx.beginPath();cx.roundRect(4,5,248,54,14);cx.fill();const name=c.clan==null?'ОДИНОЧКА':LCLANS[c.clan].n;cx.fillStyle='#'+clanCol(c.clan).toString(16).padStart(6,'0');cx.fillRect(12,14,9,36);cx.font='bold 25px Arial';cx.fillStyle='#fff';cx.fillText(name,30,41,210);const tex=new THREE.CanvasTexture(can);const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:true});const sp=new THREE.Sprite(mat);sp.scale.set(7.2,1.8,1);sp.position.set(0,5.5,0);c.g.add(sp);c._clanTag=sp}
@@ -2815,6 +3110,7 @@ function lifeOpenCaravan(){if(!life.caravan||Math.hypot(P.x-life.caravan.x,P.z-l
 function lifeSetMainGarage(g){if(!g||g.clan==null){lifeToast('Главный гараж можно выбрать только для клана');return}for(const q of life.garages){if(q.clan===g.clan&&q.main){q.main=false;q.R=12;lifeRemoveGarageMesh(q);q.m=mkGarageMesh(q);lifeGroup.add(q.m)}}g.id=g.id||('g'+Math.random().toString(36).slice(2));life.clanMain[g.clan]=g.id;g.main=true;g.R=18;g.max=Math.max(g.max,1800);g.hp=Math.min(g.max,g.hp+600);lifeRemoveGarageMesh(g);g.m=mkGarageMesh(g);lifeGroup.add(g.m);lifeToast('🏰 Главный гараж клана выбран!');lifeSave()}
 
 function lifeTick(dt){
+ if(life.on&&P){if(lifeSkyGroup){lifeSkyGroup.position.copy(cam.position);lifeSkyGroup.quaternion.copy(cam.quaternion)}if(lifeAutumnLeaves){lifeAutumnLeaves.position.set(P.x,P.gy+5,P.z);const a=lifeAutumnLeaves.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,lifeAutumnLeafPositions[i*3+1]+Math.sin(T*.75+i*1.7)*2);a.needsUpdate=true}}
  if(life.on){const sharedOnline=netSyncCaravan();if(!sharedOnline){life.caravanTimer-=dt;if(!life.caravan&&life.caravanTimer<=0){lifeSpawnCaravan();life.caravanTimer=300+Math.random()*240}}if(life.caravan){if(!sharedOnline)life.caravan.t-=dt;else if(NET.caravan)life.caravan.t=Math.max(0,(NET.caravan.expiresAt-Date.now())/1000);if(life.caravan.t<=0){lifeGroup.remove(life.caravan.grp);life.caravan=null;lifeToast('Караван уехал');}else if(P&&Math.hypot(P.x-life.caravan.x,P.z-life.caravan.z)<38&&!life._caravanNear){life._caravanNear=true;lifeToast('🚚 Рядом торговый караван! Нажми кнопку «Караван»');}else if(P&&Math.hypot(P.x-life.caravan.x,P.z-life.caravan.z)>55)life._caravanNear=false;}if($('lifeCaravanBanner')){const b=$('lifeCaravanBanner');if(life.caravan&&P){const dist=Math.round(Math.hypot(P.x-life.caravan.x,P.z-life.caravan.z));b.style.display='block';b.textContent='🚚 КАРАВАН НА КАРТЕ · '+dist+' м · осталось '+Math.ceil(life.caravan.t)+' с'}else b.style.display='none'}life.marketBotTimer-=dt;if(life.marketBotTimer<=0){life.marketBotTimer=65+Math.random()*70;const q=life.marketListings.find(x=>x.owner==='player'&&!x.sold);if(q&&Math.random()<.58){q.sold=true;life.wallet[q.currency]+=q.price;lifeToast('🤝 NPC купил '+lifeMarketItemName(q.item)+(q.amount>1?' ×'+q.amount:'')+' за '+q.price+(q.currency==='emeralds'?' изумрудов':' алмазов'));lifeSave()}}}
  if(life.endT>0){life.endT-=dt;if(life.endT<=0){life.endT=0;lifeToLobbyAfterDeath();return}}
  // удаление погибших
@@ -2860,7 +3156,7 @@ function lifeHud(dt){
   let l2='<span style="color:#'+clanCol(P.clan).toString(16).padStart(6,'0')+'">■</span> '+clanN+' · машин в мире: '+(NET.joined?NET.totalCount:cnt)+'/50 · игроков: '+NET.playerCount+'/'+NET.humanLimit+' · ботов: '+NET.botCount+' · гаражей клана: '+mine.length+(NET.joined?' · добыча '+(NET.botStates.gather||0)+' · бои '+((NET.botStates.fight||0)+(NET.botStates.raid||0)+(NET.botStates.defend||0)):'');
   if(near)l2+='<br>🏠 Твой гараж ур.'+near.lvl+' · ❤ '+Math.floor(near.hp)+'/'+near.max+' · склад: ⚙'+Math.floor(near.st.metal)+' ⛽'+Math.floor(near.st.fuel)+' 💎'+Math.floor(near.st.crystal)+'<br>U — улучшить'+(near.lvl<GMAXLVL?' ('+60*near.lvl+'⚙ '+20*near.lvl+'⛽ '+12*near.lvl+'💎)':'')+' · K — верстак';
   else l2+='<br>B — построить гараж ('+GCOST.metal+'⚙ '+GCOST.fuel+'⛽)'+(canAffordBuild(P)?' ✓':'');
-   l2+='<br>🌦 '+({clear:'Ясно',rain:'Дождь',storm:'Ливень',snow:'Снег',fog:'Туман'}[life.weather?.kind]||'Ясно')+' · '+(life.weather?.time==='night'?'Ночь':'День')+' · '+({spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'}[life.weather?.season]||'Лето');l2+='<br>1–7 — инструменты/заряды · 6 — кирка · 7 — C4 · H — аптечка · K — верстак · M — рынок · C — клан · колёсико — зум';
+   l2+='<br>🌦 '+(LIFE_WEATHER_LABELS[life.weather?.kind]||'Ясно')+' · '+(life.weather?.time==='night'?'Ночь':'День')+' · '+(LIFE_SEASON_LABELS[life.weather?.season]||'Зима');if(NET.environment)l2+=' · погода '+lifeTimeLeft(NET.environment.nextWeatherAt)+' · сезон '+lifeTimeLeft(NET.environment.nextSeasonAt);l2+='<br>1–7 — инструменты/заряды · 6 — кирка · 7 — C4 · H — аптечка · K — верстак · M — рынок · C — клан · колёсико — зум';
   $('lhInfo').innerHTML=l2;const eg=life.garages.filter(g=>!(P.clan!=null&&g.clan===P.clan)&&g.owner!==P.id).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];
   if(eg){const d=Math.hypot(eg.x-P.x,eg.z-P.z);if(d<160)$('lhInfo').innerHTML+='<br>🎯 Чужой гараж «'+(eg.clan!=null?LCLANS[eg.clan].n:'Одиночка')+'» · '+Math.floor(d)+' м · ❤ '+Math.floor(eg.hp)+' · '+(eg.breachedUntil>T?'защита отключена':'защита активна')}}
  life.mapT-=dt;if(life.mapT<=0&&miniCtx){life.mapT=.25;const cx=miniCtx;cx.drawImage(miniBase,0,0);const k=140/(LW*2);

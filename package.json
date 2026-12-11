@@ -1,8 +1,8 @@
 {
   "name": "arena-mashin-3d-online",
-  "version": "46.1.0",
+  "version": "49.0.0",
   "private": true,
-  "description": "Arena Mashin 3D — living world with 40 target NPCs, dynamic NPC slots up to 50 total participants, clan conflicts, resource gathering, garage raids, caravan trading, accounts and multiplayer sync",
+  "description": "Arena Mashin 3D — server-authoritative shared weather, day/night and seasons with persistent world clock; based on v48",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

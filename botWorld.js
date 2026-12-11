@@ -148,7 +148,8 @@ function createBotDirector({ io, room, world, pool = null }) {
       targetTotal: WORLD_TARGET,
       maxPlayers: MAX_WORLD_ENTITIES,
       caravan: world.caravan,
-      nextCaravanAt: world.nextCaravanAt
+      nextCaravanAt: world.nextCaravanAt,
+      environment: world.environment || null
     };
   }
 
@@ -639,8 +640,9 @@ function createBotDirector({ io, room, world, pool = null }) {
 
   function serializableState() {
     return {
-      version: 1,
+      version: 2,
       savedAt: Date.now(),
+      environment: world.environment || null,
       bots: [...world.bots.values(), ...world.botReserve.values()],
       botGarages: [...world.botGarages.values()],
       resources: world.resources,
@@ -652,7 +654,7 @@ function createBotDirector({ io, room, world, pool = null }) {
   }
 
   function restoreState(data) {
-    if (!data || data.version !== 1 || !Array.isArray(data.bots) || !Array.isArray(data.botGarages)) return false;
+    if (!data || ![1, 2].includes(data.version) || !Array.isArray(data.bots) || !Array.isArray(data.botGarages)) return false;
     world.bots = new Map(data.bots.map((b) => [b.id, b]));
     world.botReserve = new Map();
     world.botGarages = new Map(data.botGarages.map((g) => [g.id, g]));
@@ -661,6 +663,7 @@ function createBotDirector({ io, room, world, pool = null }) {
     world.wars = Array.isArray(data.wars) ? data.wars : [];
     world.caravan = data.caravan && data.caravan.expiresAt > Date.now() ? data.caravan : null;
     world.nextCaravanAt = safeNum(data.nextCaravanAt, Date.now() + 120000);
+    if (data.environment && typeof data.environment === 'object') world.environment = data.environment;
     if (!world.resources.length) resourceSeed();
     setHumanCount(world.players.size);
     return true;

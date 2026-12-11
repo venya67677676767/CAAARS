@@ -28,10 +28,10 @@ const POSE_RATE_MS = 65;
 const CHAT_COOLDOWN_MS = 1200;
 const CHAT_MAX_LENGTH = 180;
 const SESSION_DAYS = 30;
-const MAX_SAVE_BYTES = 800 * 1024;
+const MAX_SAVE_BYTES = 1_500_000;
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '2mb' }));
 
 // Neon/PostgreSQL is used for durable account and progress storage. Render's
 // free service filesystem is ephemeral, so account data is never stored there.
@@ -257,11 +257,61 @@ app.post('/api/account/logout', databaseRequired, requireAuth, async (req, res) 
   }
 });
 
+const WEATHER_INTERVAL_MS = 10 * 60 * 1000;
+const DAY_NIGHT_INTERVAL_MS = 5 * 60 * 1000;
+const SEASON_ORDER = ['winter', 'spring', 'summer', 'autumn'];
+function seasonIntervalMs() { return (15 + Math.random() * 5) * 60 * 1000; }
+function chooseWeather(season, previous = null) {
+  let choices = season === 'winter'
+    ? [['snow', 48], ['clear', 18], ['fog', 18], ['storm', 16]]
+    : season === 'spring'
+      ? [['clear', 42], ['rain', 34], ['fog', 14], ['storm', 10]]
+      : season === 'summer'
+        ? [['clear', 54], ['rain', 18], ['storm', 18], ['fog', 10]]
+        : [['rain', 34], ['fog', 26], ['storm', 20], ['clear', 20]];
+  if (previous && choices.length > 1) { const different = choices.filter(([kind]) => kind !== previous); if (different.length) choices = different; }
+  const total = choices.reduce((n, item) => n + item[1], 0);
+  let roll = Math.random() * total;
+  for (const [kind, weight] of choices) { roll -= weight; if (roll <= 0) return kind; }
+  return choices[0][0];
+}
+function createEnvironmentState(now = Date.now()) {
+  return {
+    kind: 'snow', season: 'winter', time: 'day',
+    weatherStartedAt: now, nextWeatherAt: now + WEATHER_INTERVAL_MS,
+    seasonStartedAt: now, nextSeasonAt: now + seasonIntervalMs(),
+    timeStartedAt: now, nextTimeAt: now + DAY_NIGHT_INTERVAL_MS,
+    updatedAt: now
+  };
+}
+function normalizeEnvironmentState(state, now = Date.now()) {
+  const validWeather = new Set(['clear', 'rain', 'storm', 'snow', 'fog']);
+  const env = state && typeof state === 'object' ? state : createEnvironmentState(now);
+  if (!validWeather.has(env.kind)) env.kind = 'clear';
+  if (!SEASON_ORDER.includes(env.season)) env.season = 'winter';
+  if (env.time !== 'day' && env.time !== 'night') env.time = 'day';
+  if (!Number.isFinite(Number(env.nextWeatherAt))) env.nextWeatherAt = now + WEATHER_INTERVAL_MS;
+  if (!Number.isFinite(Number(env.nextSeasonAt))) env.nextSeasonAt = now + seasonIntervalMs();
+  if (!Number.isFinite(Number(env.nextTimeAt))) env.nextTimeAt = now + DAY_NIGHT_INTERVAL_MS;
+  if (!Number.isFinite(Number(env.weatherStartedAt))) env.weatherStartedAt = now;
+  if (!Number.isFinite(Number(env.seasonStartedAt))) env.seasonStartedAt = now;
+  if (!Number.isFinite(Number(env.timeStartedAt))) env.timeStartedAt = now;
+  env.nextWeatherAt = Number(env.nextWeatherAt); env.nextSeasonAt = Number(env.nextSeasonAt); env.nextTimeAt = Number(env.nextTimeAt);
+  env.weatherStartedAt = Number(env.weatherStartedAt); env.seasonStartedAt = Number(env.seasonStartedAt); env.timeStartedAt = Number(env.timeStartedAt);
+  // Do not advance expired timestamps here. updateEnvironment() owns transitions
+  // so it can broadcast every change to all clients and persist the new state.
+  return env;
+}
+function publicEnvironment(env = world.environment, now = Date.now()) {
+  return { ...env, serverTime: now, weatherIntervalMs: WEATHER_INTERVAL_MS, dayNightIntervalMs: DAY_NIGHT_INTERVAL_MS, seasonMinIntervalMs: 15 * 60 * 1000, seasonMaxIntervalMs: 20 * 60 * 1000 };
+}
+
 const world = {
   players: new Map(),
   leaderId: null,
   caravan: null,
   nextCaravanAt: Date.now() + 210000,
+  environment: createEnvironmentState(),
   createdAt: Date.now()
 };
 const botDirector = createBotDirector({ io, room: ROOM, world, pool });
@@ -271,7 +321,7 @@ app.get('/health', (_req, res) => {
   res.json({
     ok: true,
     game: 'Arena Mashin 3D',
-    version: '46.1.0',
+    version: '49.0.0',
     world: WORLD_ID,
     onlinePlayers: world.players.size,
     botPlayers: world.bots.size,
@@ -280,6 +330,7 @@ app.get('/health', (_req, res) => {
     maxPlayers: MAX_TOTAL_PLAYERS,
     humanPlayerLimit: MAX_TOTAL_PLAYERS,
     caravanActive: !!world.caravan,
+    environment: publicEnvironment(world.environment),
     accountDatabase: !pool ? 'not_configured' : dbReady ? 'ready' : 'starting_or_error',
     worldPersistence: botDirector.persistenceReady ? 'postgres' : 'memory_only'
   });
@@ -309,6 +360,45 @@ function promoteLeader() {
   io.to(ROOM).emit('world:leader', { leaderId: world.leaderId });
 }
 
+let lastEnvironmentPersistAt = 0;
+function updateEnvironment(now = Date.now()) {
+  const env = world.environment = normalizeEnvironmentState(world.environment, now);
+  let changed = false;
+  let guard = 0;
+  while (guard++ < 2000) {
+    const due = Math.min(env.nextWeatherAt, env.nextSeasonAt, env.nextTimeAt);
+    if (due > now) break;
+    if (env.nextSeasonAt === due) {
+      const idx = SEASON_ORDER.indexOf(env.season);
+      env.season = SEASON_ORDER[(idx + 1) % SEASON_ORDER.length];
+      env.seasonStartedAt = due;
+      env.nextSeasonAt = due + seasonIntervalMs();
+      changed = true;
+    }
+    if (env.nextTimeAt === due) {
+      env.time = env.time === 'day' ? 'night' : 'day';
+      env.timeStartedAt = due;
+      env.nextTimeAt = due + DAY_NIGHT_INTERVAL_MS;
+      changed = true;
+    }
+    if (env.nextWeatherAt === due) {
+      env.kind = chooseWeather(env.season, env.kind);
+      env.weatherStartedAt = due;
+      env.nextWeatherAt = due + WEATHER_INTERVAL_MS;
+      changed = true;
+    }
+  }
+  if (changed) {
+    env.updatedAt = now;
+    io.to(ROOM).emit('world:environment', { environment: publicEnvironment(env, now) });
+    if (botDirector.persistenceReady && now - lastEnvironmentPersistAt > 2500) {
+      lastEnvironmentPersistAt = now;
+      botDirector.persistNow();
+    }
+    console.log(`[environment] ${env.season} / ${env.kind} / ${env.time}`);
+  }
+}
+
 io.on('connection', (socket) => {
   socket.data.worldJoined = false;
   socket.data.lastPoseAt = 0;
@@ -334,7 +424,7 @@ io.on('connection', (socket) => {
     socket.join(ROOM);
     world.players.set(socket.id, player);
     if (!world.leaderId) world.leaderId = socket.id;
-    socket.emit('world:joined', { playerId: socket.id, isLeader: world.leaderId === socket.id, ...publicWorldState() });
+    socket.emit('world:joined', { playerId: socket.id, isLeader: world.leaderId === socket.id, ...publicWorldState(), environment: publicEnvironment(world.environment) });
     socket.to(ROOM).emit('player:joined', safePlayer(player));
     broadcastCounts();
     botDirector.emitWorldSnapshot(true);
@@ -410,6 +500,10 @@ io.on('connection', (socket) => {
   });
 });
 
+// One authoritative world clock drives weather, day/night and seasons for every client.
+// Player clients can observe this state but have no event to change it.
+setInterval(() => updateEnvironment(Date.now()), 1000).unref();
+
 // A periodic authoritative roster corrects any missed join/pose event and lets
 // clients recover after short mobile-network stalls. Kept deliberately low-rate.
 setInterval(() => {
@@ -430,9 +524,9 @@ setInterval(() => {
 }, 1000).unref();
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Arena Mashin 3D v46.1 listening on port ${PORT}`);
+  console.log(`Arena Mashin 3D v49.0 listening on port ${PORT}`);
   if (!pool) console.warn('[accounts] DATABASE_URL is not set; account endpoints are disabled until PostgreSQL is connected');
-  else initDatabase();
+  else initDatabase().then(() => { world.environment = normalizeEnvironmentState(world.environment); botDirector.persistNow(); });
 });
 
 process.on('SIGTERM', async () => {
