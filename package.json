@@ -1,8 +1,8 @@
 {
   "name": "arena-mashin-3d-online",
-  "version": "49.0.0",
+  "version": "51.0.0",
   "private": true,
-  "description": "Arena Mashin 3D — server-authoritative shared weather, day/night and seasons with persistent world clock; based on v48",
+  "description": "Arena Mashin 3D — persistent server-shared clan garage ownership and signs",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

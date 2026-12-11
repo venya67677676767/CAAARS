@@ -29,6 +29,8 @@ const CHAT_COOLDOWN_MS = 1200;
 const CHAT_MAX_LENGTH = 180;
 const SESSION_DAYS = 30;
 const MAX_SAVE_BYTES = 1_500_000;
+const PLAYER_GARAGE_LIMIT = 120;
+const WORLD_CLANS = ['Красные Волки','Синие Орлы','Зелёные Змеи','Золотые Львы','Фиолетовые Тени','Ледяные Клыки'];
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '2mb' }));
@@ -309,6 +311,7 @@ function publicEnvironment(env = world.environment, now = Date.now()) {
 const world = {
   players: new Map(),
   leaderId: null,
+  playerGarages: new Map(),
   caravan: null,
   nextCaravanAt: Date.now() + 210000,
   environment: createEnvironmentState(),
@@ -321,7 +324,7 @@ app.get('/health', (_req, res) => {
   res.json({
     ok: true,
     game: 'Arena Mashin 3D',
-    version: '49.0.0',
+    version: '51.0.0',
     world: WORLD_ID,
     onlinePlayers: world.players.size,
     botPlayers: world.bots.size,
@@ -350,6 +353,53 @@ function safePlayer(p) {
 }
 function publicWorldState() {
   return { playerCount: world.players.size, maxPlayers: MAX_TOTAL_PLAYERS, humanLimit: MAX_TOTAL_PLAYERS, players: [...world.players.values()].map(safePlayer), ...botDirector.snapshot(), caravan: world.caravan, nextCaravanAt: world.nextCaravanAt, leaderId: world.leaderId };
+}
+function safeGarageId(value) {
+  const id = String(value || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+  return id.length >= 3 ? id : `garage-${crypto.randomBytes(6).toString('hex')}`;
+}
+function garageNum(value, fallback, min, max) {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+}
+function normalizeSharedGarage(raw, player, seed = false) {
+  if (!raw || typeof raw !== 'object') return null;
+  const x = Number(raw.x), z = Number(raw.z);
+  if (!Number.isFinite(x) || !Number.isFinite(z) || Math.abs(x) > 790 || Math.abs(z) > 790) return null;
+  const requestedClan = Number(raw.clan);
+  const clan = seed
+    ? (Number.isInteger(requestedClan) && requestedClan >= 0 && requestedClan < WORLD_CLANS.length ? requestedClan : null)
+    : (player && Number.isInteger(player.clan) && player.clan >= 0 && player.clan < WORLD_CLANS.length ? player.clan : null);
+  const ownerName = seed
+    ? (raw.ownerName ? cleanName(raw.ownerName) : (raw.owner != null && player ? player.name : null))
+    : (player ? player.name : null);
+  const lvl = Math.floor(garageNum(raw.lvl, 1, 1, 3));
+  const main = !!raw.main;
+  const maxFallback = (main ? 1800 : 600) + (lvl - 1) * (main ? 900 : 450);
+  const stock = raw.st && typeof raw.st === 'object' ? raw.st : {};
+  return {
+    id: safeGarageId(raw.id), clan, ownerName, owner: ownerName,
+    x: garageNum(x, 0, -790, 790), z: garageNum(z, 0, -790, 790),
+    lvl, main, R: main ? 18 : 12,
+    rot: garageNum(raw.rot, 0, -Math.PI * 4, Math.PI * 4),
+    baseY: garageNum(raw.baseY, 0, -80, 100),
+    hp: garageNum(raw.hp, maxFallback, 0, 100000),
+    max: garageNum(raw.max, maxFallback, 1, 100000),
+    st: { metal: garageNum(stock.metal, 0, 0, 100000), fuel: garageNum(stock.fuel, 0, 0, 100000), crystal: garageNum(stock.crystal, 0, 0, 100000) },
+    security: garageNum(raw.security, 180, 0, 100000), armor: garageNum(raw.armor, 0, 0, 10),
+    breachedUntil: garageNum(raw.breachedUntil, 0, 0, 1e15), looted: !!raw.looted,
+    destroyedAt: 0, updatedAt: Date.now()
+  };
+}
+function garageCanManage(g, player) {
+  if (!g || !player) return false;
+  const sameOwner = !!g.ownerName && g.ownerName.toLocaleLowerCase('und') === player.name.toLocaleLowerCase('und');
+  const sameClan = player.clan != null && g.clan === player.clan;
+  return sameOwner || sameClan;
+}
+function emitSharedGarageSnapshot() {
+  botDirector.emitWorldSnapshot(true);
+  if (botDirector.persistenceReady) botDirector.persistNow();
 }
 function broadcastCounts() {
   io.to(ROOM).emit('world:count', botDirector.counts(world.players.size));
@@ -420,6 +470,18 @@ io.on('connection', (socket) => {
       x: num(payload.x), z: num(payload.z), th: num(payload.th, 0, -Math.PI * 4, Math.PI * 4),
       s: 0, hp: 350, max: 350, updatedAt: Date.now()
     };
+    if (Array.isArray(payload.initialGarages) && payload.initialGarages.length) {
+      const hasMainByClan = new Set([...world.playerGarages.values()].filter((g) => g.main && g.clan != null).map((g) => g.clan));
+      for (const raw of payload.initialGarages.slice(0, 50)) {
+        const record = normalizeSharedGarage(raw, player, true);
+        if (!record || world.playerGarages.has(record.id)) continue;
+        // Existing server clan headquarters win over per-device starter copies.
+        if (record.ownerName == null && record.clan != null && hasMainByClan.has(record.clan)) continue;
+        if (record.main && record.clan != null) hasMainByClan.add(record.clan);
+        if (world.playerGarages.size >= PLAYER_GARAGE_LIMIT) break;
+        world.playerGarages.set(record.id, record);
+      }
+    }
     socket.data.worldJoined = true;
     socket.join(ROOM);
     world.players.set(socket.id, player);
@@ -461,8 +523,52 @@ io.on('connection', (socket) => {
     const p = world.players.get(socket.id);
     const message = String(payload.message || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, CHAT_MAX_LENGTH);
     if (!p || !message) return;
-    io.to(ROOM).emit('chat:message', { id: `${socket.id}:${now}`, playerId: socket.id, senderType: 'player', name: p.name, clan: p.clan, message, at: now });
+    io.to(ROOM).emit('chat:message', { id: `${socket.id}:${now}`, playerId: socket.id, senderType: 'player', name: p.name, clan: p.clan, teamName: p.clan == null ? 'Одиночка' : (['Красные Волки','Синие Орлы','Зелёные Змеи','Золотые Львы','Фиолетовые Тени','Ледяные Клыки'][p.clan] || 'Команда'), message, at: now });
     botDirector.reactToPlayerChat(p, message);
+  });
+
+  // Server-owned clan garage registry. Every join/snapshot receives the same list,
+  // so overhead clan signs are attached to one shared garage identity on every device.
+  socket.on('garage:upsert', (payload = {}) => {
+    if (!socket.data.worldJoined) return;
+    const player = world.players.get(socket.id);
+    const raw = payload && (payload.garage || payload);
+    if (!player || !raw || typeof raw !== 'object') return;
+    const id = safeGarageId(raw.id);
+    const existing = world.playerGarages.get(id);
+    if (existing) {
+      if (!garageCanManage(existing, player)) return;
+      const next = normalizeSharedGarage({ ...existing, ...raw, id }, player, false);
+      if (!next) return;
+      // Keep the server identity and original location stable; clients cannot move a garage remotely.
+      next.id = existing.id;
+      next.x = existing.x; next.z = existing.z;
+      world.playerGarages.set(id, next);
+    } else {
+      if (world.playerGarages.size >= PLAYER_GARAGE_LIMIT) return;
+      const x = Number(raw.x), z = Number(raw.z);
+      if (!Number.isFinite(x) || !Number.isFinite(z) || Math.hypot(player.x - x, player.z - z) > 42) return;
+      const next = normalizeSharedGarage({ ...raw, id }, player, false);
+      if (!next) return;
+      if (next.main && next.clan != null) {
+        for (const g of world.playerGarages.values()) if (g.clan === next.clan && g.main) { g.main = false; g.R = 12; }
+      }
+      world.playerGarages.set(id, next);
+    }
+    emitSharedGarageSnapshot();
+  });
+
+  socket.on('garage:destroy', (payload = {}) => {
+    if (!socket.data.worldJoined) return;
+    const player = world.players.get(socket.id);
+    const id = String(payload && payload.id || '').slice(0, 64);
+    const garage = world.playerGarages.get(id);
+    if (!player || !garage) return;
+    const authorized = garageCanManage(garage, player) || Math.hypot(player.x - garage.x, player.z - garage.z) <= garage.R + 48;
+    if (!authorized) return;
+    world.playerGarages.delete(id);
+    emitSharedGarageSnapshot();
+    io.to(ROOM).emit('world:garageDestroyed', { id, at: Date.now() });
   });
 
   socket.on('caravan:spawn', (payload = {}) => {
@@ -524,7 +630,7 @@ setInterval(() => {
 }, 1000).unref();
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Arena Mashin 3D v49.0 listening on port ${PORT}`);
+  console.log(`Arena Mashin 3D v51.0 listening on port ${PORT}`);
   if (!pool) console.warn('[accounts] DATABASE_URL is not set; account endpoints are disabled until PostgreSQL is connected');
   else initDatabase().then(() => { world.environment = normalizeEnvironmentState(world.environment); botDirector.persistNow(); });
 });

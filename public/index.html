@@ -2398,7 +2398,7 @@ const LIFE_RECIPES=[
 const life={on:false,world:null,built:false,garages:[],bots:0,target:28,tT:0,respawns:[],endT:0,saveT:0,hudT:0,mapT:0,toasts:[],nodes:[[],[],[]],lastRes:0,playerItems:{},charges:[],workshop:null,wallet:{diamonds:0,emeralds:0},mines:[],mineWalls:[],caravan:null,caravanTimer:210,marketListings:[],marketBotTimer:75,clanMain:{},weather:{kind:"clear",time:"day",season:"winter"},weatherUiT:0};
 let lifeBaseTerrainColors=null,lifeTreeSeasonData=[],lifeTreeCrownMesh=null,lifeSeasonFlowers=null,lifeSkyGroup=null,lifeSkyStars=null,lifeMoon=null,lifeAutumnLeaves=null,lifeAutumnLeafPositions=null;
 // Online foundation: server presence, remote-car rendering, room chat and shared caravan schedule.
-const NET={socket:null,connected:false,joined:false,pendingJoin:false,playerId:null,isLeader:false,playerCount:0,botCount:0,totalCount:0,maxPlayers:50,humanLimit:50,nextCaravanAt:Date.now()+210000,caravan:null,remote:new Map(),bots:new Map(),botGarages:new Map(),botResources:[],botStates:{},wars:[],clanRelations:{},environment:null,serverTimeOffset:0,poseTimer:0,proposingCaravan:false};
+const NET={socket:null,connected:false,joined:false,pendingJoin:false,playerId:null,isLeader:false,playerCount:0,botCount:0,totalCount:0,maxPlayers:50,humanLimit:50,nextCaravanAt:Date.now()+210000,caravan:null,remote:new Map(),bots:new Map(),botGarages:new Map(),sharedGaragesSynced:false,botResources:[],botStates:{},wars:[],clanRelations:{},environment:null,serverTimeOffset:0,poseTimer:0,proposingCaravan:false};
 const NET_SERVER_MODE=location.protocol!=='file:'&&typeof window.io==='function';
 let lifeWorldMem=null;
 const lifeGhost={dead:true,hp:1,max:1,x:0,z:0,th:0,s:0,kx:0,kz:0,r:2,cloak:0,frozen:0,burn:0,shd:0,flyH:0,godH:0,giantT:0,hyperBuff:0,nit:0,ram:null,held:0,air:0,slow:0,wheelDamage:0,id:-1,healing:false,hit:0,g:new THREE.Group(),sh:null,d:{kind:'common',mass:1,dmg:1,spd:10,pw:0,sc:1},body:null};
@@ -2559,6 +2559,23 @@ function lifeRebuildWaterForMines(){
 // ---------- гаражи ----------
 const gMat={};const gm=(k,f)=>gMat[k]||(gMat[k]=f());
 const clanCol=c=>c==null?0xcfd3da:LCLANS[c].c;
+function makeGarageTeamSign(g,scale=1){
+ const clanValid=Number.isInteger(g.clan)&&g.clan>=0&&g.clan<LCLANS.length;
+ const team=clanValid?LCLANS[g.clan].n:(g.ownerName?String(g.ownerName).toLocaleUpperCase('ru-RU').slice(0,18):(g.owner!=null?'ОДИНОЧКА':'НЕЙТРАЛЬНЫЙ ГАРАЖ'));
+ const sub=g.main?'ГЛАВНЫЙ ГАРАЖ':(clanValid?'ГАРАЖ КЛАНА':(g.owner!=null?'ЛИЧНЫЙ ГАРАЖ':'БЕЗ КЛАНА'));
+ const color=clanValid?LCLANS[g.clan].c:0x9aa6b5;
+ const canvas=document.createElement('canvas');canvas.width=640;canvas.height=150;
+ const ctx=canvas.getContext('2d');if(!ctx)return null;
+ ctx.fillStyle='rgba(5,11,22,.94)';ctx.beginPath();ctx.roundRect(8,8,624,134,22);ctx.fill();
+ ctx.strokeStyle='#'+color.toString(16).padStart(6,'0');ctx.lineWidth=8;ctx.stroke();
+ ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.beginPath();ctx.roundRect(25,28,14,94,7);ctx.fill();
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 39px Arial,system-ui';ctx.fillStyle='#fff';ctx.fillText(team,340,55,545);
+ ctx.font='800 21px Arial,system-ui';ctx.fillStyle='#cbd7ec';ctx.fillText(sub,340,105,545);
+ const tex=new THREE.CanvasTexture(canvas);tex.minFilter=THREE.LinearFilter;tex.colorSpace=THREE.SRGBColorSpace;
+ const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false});
+ const sprite=new THREE.Sprite(mat);sprite.scale.set(9.4*scale,2.2*scale,1);sprite.position.set(0,8.6,0);sprite.renderOrder=25;
+ sprite.userData.team=team;sprite.userData.clan=g.clan;return sprite;
+}
 function mkGarageMesh(g){
  const grp=new THREE.Group(),R=g.R,col=clanCol(g.clan);
  const conc=gm('conc',()=>new THREE.MeshLambertMaterial({color:C3(0x8d929b)})),dark=gm('dark',()=>new THREE.MeshLambertMaterial({color:C3(0x3b404a)})),cm=gm('c'+col,()=>new THREE.MeshLambertMaterial({color:C3(col),emissive:C3(col).multiplyScalar(.25)})),cb=gm('cb'+col,()=>new THREE.MeshBasicMaterial({color:C3(col),side:THREE.DoubleSide}));
@@ -2586,6 +2603,8 @@ function mkGarageMesh(g){
  const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.7,1),new THREE.MeshPhysicalMaterial({color:0x65eaff,map:DETAIL_TEXTURES.crystal,metalness:.15,roughness:.18,clearcoat:.9,emissive:0x0a5d6e,emissiveIntensity:.32}));cr.position.set(R*.1,1,-R*.4);cr.rotation.set(.2,.45,.1);grp.add(cr);
  // флаг
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,9,6),dark);pole.position.set(R*.8,4.5,R*.5);grp.add(pole);const fl=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.9),cb);fl.position.set(R*.8+1.6,8,R*.5);grp.add(fl);
+ // Табличка с названием владельца/клана видна над каждым гаражом.
+ const teamSign=makeGarageTeamSign(g, g.main?1.0:1.0);if(teamSign){grp.add(teamSign);grp.userData.teamSign=teamSign}
  // турели
  g.turrets=[];const nT=g.lvl>=3?2:g.lvl>=2?1:0;for(let i=0;i<nT;i++){const t=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.1,.7,10),dark),bar2=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,2.2),conc);bar2.position.set(0,.5,1.1);t.add(b,bar2);t.position.set((i?1:-1)*R*.45,6.0,-R*.1);grp.add(t);g.turrets.push(t)}
  grp.scale.setScalar((g.main?1.48:1)+.12*(g.lvl-1));grp.rotation.y=g.rot;
@@ -2594,7 +2613,7 @@ function lifeClanOf(c){return c.clan}
 function garagesOf(clan,car){return life.garages.filter(g=>g.owner===car.id||(clan!=null&&g.clan===clan))}
 function garageValid(x,z){if(!lifeValidLand(x,z))return false;const h=hAt(x,z);for(const[dx,dz]of[[8,0],[-8,0],[0,8],[0,-8]])if(Math.abs(hAt(x+dx,z+dz)-h)>3.2)return false;
  for(const g of life.garages)if(Math.hypot(g.x-x,g.z-z)<90)return false;let bad=false;obNear(x,z,12,q=>{if(Math.hypot(OBX[q]-x,OBZ[q]-z)<OBR[q]+9)bad=true});return!bad}
-function addGarage(clan,ownerId,x,z,lvl,hp,st){const id='g'+Math.random().toString(36).slice(2),isMain=clan!=null&&(!life.clanMain||life.clanMain[clan]===undefined);const g={id,clan,owner:ownerId,x,z,baseY:hAt(x,z),lvl:lvl||1,main:!!isMain,R:isMain?18:12,rot:Math.random()*6.28,st:st||{metal:0,fuel:0,crystal:0},hit:0,atkT:0,tk:0,reg:0,security:180,breachedUntil:0,breachedBy:null,looted:false};if(isMain)life.clanMain[clan]=id;g.max=g.hp0=(g.main?1800:600)+(g.lvl-1)*(g.main?900:450);g.hp=hp!=null?Math.min(hp,g.max):g.max;g.m=mkGarageMesh(g);lifeGroup.add(g.m);life.garages.push(g);return g}
+function addGarage(clan,ownerId,x,z,lvl,hp,st,ownerName=null){const id='g'+Math.random().toString(36).slice(2),isMain=clan!=null&&(!life.clanMain||life.clanMain[clan]===undefined);const g={id,clan,owner:ownerId,ownerName:ownerName||(ownerId!=null?(save.nickname||save.nick||null):null),x,z,baseY:hAt(x,z),lvl:lvl||1,main:!!isMain,R:isMain?18:12,rot:Math.random()*6.28,st:st||{metal:0,fuel:0,crystal:0},hit:0,atkT:0,tk:0,reg:0,security:180,breachedUntil:0,breachedBy:null,looted:false};if(isMain)life.clanMain[clan]=id;g.max=g.hp0=(g.main?1800:600)+(g.lvl-1)*(g.main?900:450);g.hp=hp!=null?Math.min(hp,g.max):g.max;g.m=mkGarageMesh(g);lifeGroup.add(g.m);life.garages.push(g);return g}
 function lifeRemoveGarageMesh(g){if(g.m){lifeGroup.remove(g.m);g.m=null}}
 function canAffordBuild(c){return c.inv.metal>=GCOST.metal&&c.inv.fuel>=GCOST.fuel}
 function garageLimit(c){if(c.clan==null)return 1;const members=racers.filter(q=>!q.dead&&q.clan===c.clan).length;return Math.min(5,1+Math.floor(members/3))}
@@ -2602,16 +2621,16 @@ function lifeBuild(c){
  const hasDeed=c===P&&(life.playerItems.garageDeed||0)>0;if(!hasDeed&&!canAffordBuild(c))return'Нужно '+GCOST.metal+'⚙ и '+GCOST.fuel+'⛽ в грузе';
  if(garagesOf(c.clan,c).length>=garageLimit(c))return'Лимит гаражей клана достигнут';
  if(!garageValid(c.x,c.z))return'Здесь строить нельзя: склон, вода, лес или рядом другой гараж';
- if(hasDeed)life.playerItems.garageDeed--;else{c.inv.metal-=GCOST.metal;c.inv.fuel-=GCOST.fuel}const g=addGarage(c.clan,c.id,c.x,c.z,1);boom(c.x,2,c.z,40,clanCol(c.clan),12);ring(c.x,c.z,12,clanCol(c.clan),.7);if(c===P){lifeToast('🏠 Гараж построен! Привози ресурсы и защищай его');shake=.5}return null}
+ if(hasDeed)life.playerItems.garageDeed--;else{c.inv.metal-=GCOST.metal;c.inv.fuel-=GCOST.fuel}const g=addGarage(c.clan,c.id,c.x,c.z,1,null,null,c===P?(save.nickname||save.nick||'Игрок'):null);if(c===P)netPublishGarage(g);boom(c.x,2,c.z,40,clanCol(c.clan),12);ring(c.x,c.z,12,clanCol(c.clan),.7);if(c===P){lifeToast('🏠 Гараж построен! Привози ресурсы и защищай его');shake=.5}return null}
 function lifeUpgrade(c){
  const g=life.garages.find(q=>(q.owner===c.id||(q.clan!=null&&q.clan===c.clan))&&Math.hypot(q.x-c.x,q.z-c.z)<q.R+10);if(!g)return'Подъедь к своему гаражу';
  if(g.lvl>=GMAXLVL)return'Гараж уже максимального уровня';
  const need={metal:60*g.lvl,fuel:20*g.lvl,crystal:12*g.lvl},have={metal:g.st.metal+c.inv.metal,fuel:g.st.fuel+c.inv.fuel,crystal:g.st.crystal+c.inv.crystal};
  for(const k in need)if(have[k]<need[k])return`Не хватает: нужно ${need[k]} ${RES.find(r=>r.id===k).ic} (склад+груз: ${Math.floor(have[k])})`;
  for(const k in need){let n=need[k];const a=Math.min(g.st[k],n);g.st[k]-=a;n-=a;c.inv[k]-=n}
- g.lvl++;g.max=(g.main?1800:600)+(g.lvl-1)*(g.main?900:450);g.hp=g.max;lifeRemoveGarageMesh(g);g.m=mkGarageMesh(g);lifeGroup.add(g.m);ring(g.x,g.z,16,clanCol(g.clan),.8);if(c===P)lifeToast('⬆ Гараж улучшен до уровня '+g.lvl+(g.lvl>=2?' · турели стреляют по врагам (тратят ⛽)':''));return null}
+ g.lvl++;g.max=(g.main?1800:600)+(g.lvl-1)*(g.main?900:450);g.hp=g.max;lifeRemoveGarageMesh(g);g.m=mkGarageMesh(g);lifeGroup.add(g.m);netPublishGarage(g);ring(g.x,g.z,16,clanCol(g.clan),.8);if(c===P)lifeToast('⬆ Гараж улучшен до уровня '+g.lvl+(g.lvl>=2?' · турели стреляют по врагам (тратят ⛽)':''));return null}
 function lifeDropLoot(x,z,inv,bonus){for(let t=0;t<3;t++){let a=Math.floor(inv[RES[t].id]||0)+(bonus&&t===0?5:0);let k=0;while(a>0&&k<4){const n=Math.min(a,Math.ceil(a/(4-k)));const an=Math.random()*6.28,d=2+Math.random()*5;addNode(t,x+Math.cos(an)*d,z+Math.sin(an)*d,Math.max(1,n),true);a-=n;k++}}}
-function garageDestroy(g,by){boom(g.x,3,g.z,60,0xff7626,22);boom(g.x,3,g.z,30,0xffe36a,14);ring(g.x,g.z,22,0xff7626,.8);megaBlastLite(g.x,g.z);shake=Math.max(shake,Math.hypot(P.x-g.x,P.z-g.z)<80?1:0);
+function garageDestroy(g,by){netDestroyGarage(g);boom(g.x,3,g.z,60,0xff7626,22);boom(g.x,3,g.z,30,0xffe36a,14);ring(g.x,g.z,22,0xff7626,.8);megaBlastLite(g.x,g.z);shake=Math.max(shake,Math.hypot(P.x-g.x,P.z-g.z)<80?1:0);
  lifeDropLoot(g.x,g.z,g.st,true);lifeRemoveGarageMesh(g);life.garages.splice(life.garages.indexOf(g),1);
  const nm=g.clan!=null?LCLANS[g.clan].n:'Одиночка';lifeToast('💥 Гараж «'+nm+'» уничтожен'+(by&&by.clan!=null?' · '+LCLANS[by.clan].n:''),3200);if(by===P){save.coins+=60;persist()}}
 function megaBlastLite(x,z){if(Math.hypot(P.x-x,P.z-z)<90)flash('#ffb060',.4,500)}
@@ -2636,7 +2655,18 @@ function setLifeChatOpen(open){
  if(!open&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();
 }
 function netStatus(text){const el=$('lifeNetStatus');if(el)el.textContent=text}
-function netChatAppend(item){const log=$('lifeNetLog');if(!log)return;const row=document.createElement('div');row.style.cssText='padding:3px 0;border-bottom:1px solid #ffffff18;overflow-wrap:anywhere';const who=document.createElement('b');who.style.color=item.senderType==='bot'?'#8fe6b1':'#ffd36a';who.textContent=(item.name||'Игрок')+': ';const msg=document.createElement('span');msg.textContent=String(item.message||'');row.append(who,msg);log.appendChild(row);while(log.children.length>7)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight}
+function netChatAppend(item){
+ const log=$('lifeNetLog');if(!log)return;
+ const row=document.createElement('div');row.style.cssText='padding:4px 5px 5px;margin:2px 0;border-bottom:1px solid #ffffff18;border-left:3px solid '+(item.senderType==='bot'?'#8fe6b1':'#ffd36a')+';overflow-wrap:anywhere;background:rgba(255,255,255,.025);border-radius:4px';
+ const head=document.createElement('div');head.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px';
+ const who=document.createElement('b');who.style.cssText='color:'+(item.senderType==='bot'?'#8fe6b1':item.senderType==='system'?'#b8c7db':'#ffd36a')+';font-size:12px';who.textContent=String(item.name||'Игрок').slice(0,22);
+ const clanIndex=Number.isInteger(item.clan)&&item.clan>=0&&item.clan<LCLANS.length?item.clan:null;
+ const team=document.createElement('span');const teamName=String(item.teamName||(clanIndex!==null?LCLANS[clanIndex].n:'Одиночка'));
+ team.style.cssText='display:inline-block;padding:1px 6px;border-radius:10px;font-size:10px;font-weight:800;color:#fff;background:#'+(clanIndex!==null?LCLANS[clanIndex].c:0x707887).toString(16).padStart(6,'0');
+ team.textContent=teamName;
+ const msg=document.createElement('div');msg.style.cssText='font-size:12px;line-height:1.35;color:#edf3ff;white-space:pre-wrap';msg.textContent=String(item.message||'');
+ head.append(who,team);row.append(head,msg);log.appendChild(row);while(log.children.length>10)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight;
+}
 function netSendChat(){if(!NET.joined||!NET.socket)return;const input=$('lifeNetInput');if(!input)return;const message=input.value.trim();if(message){NET.socket.emit('chat:send',{message});input.value=''}if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
 function netRemoveRemote(id){const q=NET.remote.get(id);if(!q)return;disposeTree(q.g);NET.remote.delete(id)}
 function netClearRemote(){for(const id of [...NET.remote.keys()])netRemoveRemote(id)}
@@ -2689,8 +2719,39 @@ function netApplyEnvironment(env){
  NET.environment=next;life.weather={...life.weather,...next};
  if(changed&&life.on){lifeApplyWeather();if(prev&&NET.joined)lifeToast('🌍 Мир изменился: '+(LIFE_WEATHER_LABELS[next.kind]||'Ясно')+' · '+(LIFE_SEASON_LABELS[next.season]||'Зима')+' · '+(next.time==='night'?'ночь':'день'),2600)}
 }
+function netGaragePayload(g){return{id:g.id,clan:g.clan,owner:g.owner,ownerName:g.ownerName||(g.owner!=null?(save.nickname||save.nick||'Игрок'):null),x:g.x,z:g.z,baseY:g.baseY,lvl:g.lvl,hp:g.hp,max:g.max,main:!!g.main,R:g.R,rot:g.rot,st:g.st||{metal:0,fuel:0,crystal:0},security:g.security||0,armor:g.armor||0,breachedUntil:g.breachedUntil||0,looted:!!g.looted}}
+function netInitialGaragePayload(){return life.garages.slice(0,50).map(netGaragePayload)}
+function netPublishGarage(g){if(!NET.joined||!NET.socket||!g)return;NET.socket.emit('garage:upsert',{garage:netGaragePayload(g)})}
+function netDestroyGarage(g){if(!NET.joined||!NET.socket||!g||!g.id)return;NET.socket.emit('garage:destroy',{id:g.id})}
+function netApplySharedGarages(records){
+ if(!life.on||!lifeGroup||!Array.isArray(records))return;
+ const clean=records.filter(g=>g&&typeof g.id==='string'&&Number.isFinite(+g.x)&&Number.isFinite(+g.z));
+ const seen=new Set(clean.map(g=>g.id));
+ if(!NET.sharedGaragesSynced){
+  // The server's first accepted garage list becomes the shared map; discard per-device starter copies.
+  for(const old of life.garages)lifeRemoveGarageMesh(old);
+  life.garages=[];life.clanMain={};
+ }
+ for(const data of clean){
+  const id=data.id;let g=life.garages.find(q=>q.id===id);
+  const clan=Number.isInteger(data.clan)&&data.clan>=0&&data.clan<LCLANS.length?data.clan:null;
+  const lvl=Math.max(1,Math.min(3,Math.floor(+data.lvl||1))),main=!!data.main;
+  if(!g){
+   g={id,clan,owner:data.ownerName||data.owner||null,ownerName:data.ownerName||null,_serverUpdatedAt:+data.updatedAt||0,x:+data.x,z:+data.z,baseY:Number.isFinite(+data.baseY)?+data.baseY:hAt(+data.x,+data.z),lvl,hp:+data.hp||600,max:+data.max||600,main,R:main?18:12,rot:+data.rot||0,st:{...(data.st||{metal:0,fuel:0,crystal:0})},security:+data.security||0,armor:+data.armor||0,breachedUntil:+data.breachedUntil||0,looted:!!data.looted,hit:0,atkT:0,tk:0,reg:0};
+   g.m=mkGarageMesh(g);lifeGroup.add(g.m);life.garages.push(g);
+  }else{
+   const nextOwnerName=data.ownerName||null;const visualChanged=g.clan!==clan||g.main!==main||g.lvl!==lvl||g.ownerName!==nextOwnerName;
+   g.clan=clan;g.ownerName=data.ownerName||null;if(g.ownerName&&g.owner==null)g.owner=g.ownerName;
+   g.x=+data.x;g.z=+data.z;g.baseY=Number.isFinite(+data.baseY)?+data.baseY:hAt(g.x,g.z);g.lvl=lvl;g.main=main;g.R=main?18:12;g.hp=Number.isFinite(+data.hp)?+data.hp:g.hp;g.max=Number.isFinite(+data.max)?+data.max:g.max;g.rot=Number.isFinite(+data.rot)?+data.rot:g.rot;const serverUpdatedAt=+data.updatedAt||0;if(serverUpdatedAt>(g._serverUpdatedAt||0)){g.st={...(data.st||g.st)};g.security=Number.isFinite(+data.security)?+data.security:g.security;g.armor=+data.armor||0;g.breachedUntil=+data.breachedUntil||0;g.looted=!!data.looted;g._serverUpdatedAt=serverUpdatedAt;}
+   if(visualChanged){lifeRemoveGarageMesh(g);g.m=mkGarageMesh(g);lifeGroup.add(g.m)}else if(g.m){g.m.position.set(g.x,g.baseY+.1,g.z);g.m.rotation.y=g.rot;}
+  }
+  if(g.main&&g.clan!=null)life.clanMain[g.clan]=g.id;
+ }
+ for(const g of [...life.garages])if(!seen.has(g.id)){lifeRemoveGarageMesh(g);life.garages.splice(life.garages.indexOf(g),1)}
+ NET.sharedGaragesSynced=true;
+}
 function netApplyBotWorld(data){
- if(!data)return;if(data.environment)netApplyEnvironment(data.environment);const bots=Array.isArray(data.bots)?data.bots:[];const seen=new Set();for(const b of bots){seen.add(b.id);netUpsertBot(b);}for(const id of [...NET.bots.keys()])if(!seen.has(id))netRemoveBot(id);
+ if(!data)return;if(data.environment)netApplyEnvironment(data.environment);if(Array.isArray(data.playerGarages))netApplySharedGarages(data.playerGarages);const bots=Array.isArray(data.bots)?data.bots:[];const seen=new Set();for(const b of bots){seen.add(b.id);netUpsertBot(b);}for(const id of [...NET.bots.keys()])if(!seen.has(id))netRemoveBot(id);
  NET.botResources=Array.isArray(data.resources)?data.resources:NET.botResources;NET.botStates=data.botStates||NET.botStates;
  const garages=Array.isArray(data.botGarages)?data.botGarages:[];const gseen=new Set();for(const g of garages){gseen.add(g.id);let q=NET.botGarages.get(g.id);const needsRebuild=!q||q.lvl!==g.lvl||q.main!==!!g.main;if(needsRebuild){if(q&&q.mesh){scene.remove(q.mesh);q.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()})}const model={...g,R:g.main?18:12,rot:0,st:{metal:0,fuel:0,crystal:0},security:0};const mesh=mkGarageMesh(model);scene.add(mesh);q={id:g.id,mesh,lvl:g.lvl,main:!!g.main,clan:g.clan};NET.botGarages.set(g.id,q);}q.x=g.x;q.z=g.z;q.hp=g.hp;q.max=g.max;q.destroyedAt=g.destroyedAt||0;q.mesh.visible=!q.destroyedAt;q.mesh.position.set(g.x,hAt(g.x,g.z)+.12,g.z);}
  for(const id of [...NET.botGarages.keys()])if(!gseen.has(id)){const q=NET.botGarages.get(id);if(q.mesh){scene.remove(q.mesh);q.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()})}NET.botGarages.delete(id);}
@@ -2705,7 +2766,7 @@ function netJoinWorld(){
  if(!NET.socket){
   NET.socket=window.io({transports:['websocket','polling'],reconnection:true,reconnectionAttempts:Infinity,reconnectionDelay:1000,reconnectionDelayMax:5000});
   const sock=NET.socket;
-  sock.on('connect',()=>{NET.connected=true;netStatus('Подключение к общему миру…');if(NET.pendingJoin&&life.on){sock.emit('world:join',{name:save.nickname||save.nick||'Игрок',bt:save.sel,clan:P&&P.clan,x:P&&P.x,z:P&&P.z,th:P&&P.th})}});
+  sock.on('connect',()=>{NET.connected=true;netStatus('Подключение к общему миру…');if(NET.pendingJoin&&life.on){sock.emit('world:join',{name:save.nickname||save.nick||'Игрок',bt:save.sel,clan:P&&P.clan,x:P&&P.x,z:P&&P.z,th:P&&P.th,initialGarages:netInitialGaragePayload()})}});
   sock.on('world:joined',data=>{NET.pendingJoin=false;NET.joined=true;NET.playerId=data.playerId;NET.isLeader=!!data.isLeader;NET.playerCount=data.playerCount||1;NET.maxPlayers=data.maxPlayers||50;NET.humanLimit=data.humanLimit||50;NET.nextCaravanAt=data.nextCaravanAt||NET.nextCaravanAt;netApplyPlayers(data.players||[]);netApplyBotWorld(data);netApplyCaravan(data);NET.proposingCaravan=false;netStatus('Игроки: '+NET.playerCount+'/'+NET.humanLimit+' · боты: '+NET.botCount+' · всего: '+NET.totalCount+'/'+NET.maxPlayers);lifeToast('🌐 Ты подключён к общему миру! Сервер управляет ботами, кланами и войнами.',3600);if(!NET._worldModePrepared){NET._worldModePrepared=true;for(const c of racers.slice()){if(c!==P){disposeTree(c.g);racers.splice(racers.indexOf(c),1)}}}});
   sock.on('world:full',data=>{NET.pendingJoin=false;NET.joined=false;netStatus('Сервер заполнен');lifeToast('Достигнут лимит '+(data.humanLimit||50)+' настоящих игроков. Попробуй подключиться позже.',5000)});
   sock.on('player:joined',p=>{netUpsertRemote(p);NET.playerCount=Math.min(NET.humanLimit,NET.playerCount+1);NET.totalCount=NET.playerCount+NET.botCount;netStatus('Игроки: '+NET.playerCount+'/'+NET.humanLimit+' · боты: '+NET.botCount+' · всего: '+NET.totalCount+'/'+NET.maxPlayers)});
@@ -2722,9 +2783,9 @@ function netJoinWorld(){
   sock.on('disconnect',()=>{NET.connected=false;NET.joined=false;NET.isLeader=false;NET.playerId=null;NET.playerCount=0;NET.proposingCaravan=false;NET.pendingJoin=!!life.on;netClearRemote();netClearBots();netStatus('Связь потеряна · переподключение…')});
   sock.on('connect_error',()=>netStatus('Нет связи с сервером · повторяем подключение…'));
  }
- if(NET.socket.connected&&NET.pendingJoin){NET.socket.emit('world:join',{name:save.nickname||save.nick||'Игрок',bt:save.sel,clan:P&&P.clan,x:P&&P.x,z:P&&P.z,th:P&&P.th})}
+ if(NET.socket.connected&&NET.pendingJoin){NET.socket.emit('world:join',{name:save.nickname||save.nick||'Игрок',bt:save.sel,clan:P&&P.clan,x:P&&P.x,z:P&&P.z,th:P&&P.th,initialGarages:netInitialGaragePayload()})}
 }
-function netLeaveWorld(){if(NET.socket&&NET.joined)NET.socket.emit('world:leave');NET.pendingJoin=false;NET.joined=false;NET.isLeader=false;NET.playerId=null;NET.playerCount=0;NET.caravan=null;NET.proposingCaravan=false;netClearRemote();netClearBots();NET._worldModePrepared=false;netStatus('Не в сети')}
+function netLeaveWorld(){if(NET.socket&&NET.joined)NET.socket.emit('world:leave');NET.pendingJoin=false;NET.joined=false;NET.isLeader=false;NET.playerId=null;NET.playerCount=0;NET.caravan=null;NET.proposingCaravan=false;netClearRemote();netClearBots();NET._worldModePrepared=false;NET.sharedGaragesSynced=false;netStatus('Не в сети')}
 function netSyncCaravan(){
  if(!NET.joined||!NET.socket)return false;
  const c=NET.caravan;
@@ -2843,7 +2904,7 @@ function lifeOpenWeather(){
 }
 function lifeMountHud(){let h=$('lifeHud');if(h)return;h=document.createElement('div');h.id='lifeHud';
  h.style.cssText='position:absolute;left:24px;top:64px;color:#fff;font:700 13px system-ui,Arial;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5;max-width:min(440px,65vw)';
- h.innerHTML='<div id="lhRes" style="background:rgba(10,16,36,.78);padding:6px 10px;border-radius:10px;display:inline-block"></div><div id="lhInfo" style="margin-top:4px;background:rgba(10,16,36,.7);padding:5px 10px;border-radius:10px;display:inline-block"></div><div id="lifeActions" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;pointer-events:auto"><button id="lifeChatToggle" style="display:none;padding:8px 11px;background:#1d7891;color:white">💬 Чат</button><button id="lifeClanBtn" style="padding:8px 11px;background:#4564ac;color:white">Клан</button><button id="lifeBenchBtn" style="padding:8px 11px;background:#b68a35;color:#17120a">Верстак</button><button id="lifeMarketBtn" style="padding:8px 11px;background:#287c91;color:white">Рынок</button><button id="lifeCaravanBtn" style="padding:8px 11px;background:#4b9b88;color:white">Караван</button><button id="lifeWeatherBtn" style="padding:8px 11px;background:#48618b;color:white">🌦 Мир</button><button id="lifeExitBtn" style="padding:8px 11px;background:#a83d50;color:white">В лобби</button><button id="lifeUseBtn" style="padding:8px 11px;background:#287c58;color:white">Предмет</button><button id="lifeMedBtn" style="padding:8px 11px;background:#287c58;color:white">Аптечка</button><button id="lifeZoomOut" style="padding:8px 11px;background:#2a3566;color:white">−</button><button id="lifeZoomIn" style="padding:8px 11px;background:#2a3566;color:white">+</button></div>';
+ h.innerHTML='<div id="lhRes" style="background:rgba(10,16,36,.78);padding:6px 10px;border-radius:10px;display:inline-block"></div><div id="lhInfo" style="margin-top:4px;background:rgba(10,16,36,.7);padding:5px 10px;border-radius:10px;display:inline-block"></div><div id="lifeGarageNearby" style="display:none;margin-top:4px;background:rgba(8,15,30,.92);border:2px solid #9aa6b5;padding:6px 10px;border-radius:9px;color:#fff;font-weight:800;max-width:100%"></div><div id="lifeActions" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;pointer-events:auto"><button id="lifeChatToggle" style="display:none;padding:8px 11px;background:#1d7891;color:white">💬 Чат</button><button id="lifeClanBtn" style="padding:8px 11px;background:#4564ac;color:white">Клан</button><button id="lifeBenchBtn" style="padding:8px 11px;background:#b68a35;color:#17120a">Верстак</button><button id="lifeMarketBtn" style="padding:8px 11px;background:#287c91;color:white">Рынок</button><button id="lifeCaravanBtn" style="padding:8px 11px;background:#4b9b88;color:white">Караван</button><button id="lifeWeatherBtn" style="padding:8px 11px;background:#48618b;color:white">🌦 Мир</button><button id="lifeExitBtn" style="padding:8px 11px;background:#a83d50;color:white">В лобби</button><button id="lifeUseBtn" style="padding:8px 11px;background:#287c58;color:white">Предмет</button><button id="lifeMedBtn" style="padding:8px 11px;background:#287c58;color:white">Аптечка</button><button id="lifeZoomOut" style="padding:8px 11px;background:#2a3566;color:white">−</button><button id="lifeZoomIn" style="padding:8px 11px;background:#2a3566;color:white">+</button></div>';
  $('hud').appendChild(h);if($('lifeNetBox'))$('lifeNetBox').style.display='block';
  const mm=document.createElement('canvas');mm.id='lifeMap';mm.width=mm.height=140;mm.style.cssText='position:absolute!important;right:12px!important;top:66px!important;left:auto!important;bottom:auto!important;width:140px!important;height:140px!important;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:#0b1020;pointer-events:none;z-index:3';$('hud').appendChild(mm);miniCtx=mm.getContext('2d');
  const cb=document.createElement('div');cb.id='lifeCaravanBanner';cb.style.cssText='position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:9px 16px;border-radius:12px;background:rgba(110,67,10,.92);border:2px solid #ffd15a;color:#fff;font:800 14px system-ui;display:none;z-index:8;white-space:nowrap;text-shadow:0 1px 3px #000';cb.textContent='🚚 Караван на карте';$('hud').appendChild(cb);
@@ -3107,7 +3168,7 @@ function lifeOpenMarket(){if(!life.on||!P||P.dead)return;let m=$('lifeMarketModa
 function lifeGrantMarketItem(id){if(id==='carArmor'){life.playerItems.carArmor=(life.playerItems.carArmor||0)+1;if(P)P.armor=(P.armor||0)+.18}else if(id==='garageArmor'){const g=lifeOwnGarageNear(P,50)||life.garages.find(q=>q.owner===P.id||(P.clan!=null&&q.clan===P.clan));if(!g){life.playerItems.garageArmorKit=(life.playerItems.garageArmorKit||0)+1;lifeToast('Броня сохранена в инвентаре. Установи её у своего гаража');return}g.max+=650;g.hp=Math.min(g.max,g.hp+650);g.armor=(g.armor||0)+.25}else if(id==='cargoBody'){life.playerItems.cargoBody=(life.playerItems.cargoBody||0)+1;GCAP+=45}else if(id==='drill'){life.playerItems.drill=(life.playerItems.drill||0)+45}else life.playerItems[id]=(life.playerItems[id]||0)+1}
 function lifeSpawnCaravan(shared){if(life.caravan)return;let s=null;if(shared&&Number.isFinite(+shared.x)&&Number.isFinite(+shared.z)){const x=Math.max(-720,Math.min(720,+shared.x)),z=Math.max(-720,Math.min(720,+shared.z));s={x,z,h:hAt(x,z)}}else{for(let a=0;a<36;a++){const ang=Math.random()*Math.PI*2,rad=LW*.68+Math.random()*LW*.2,q=lifeMinePickSpot(Math.cos(ang)*rad,Math.sin(ang)*rad);const far=life.garages.every(g=>Math.hypot(g.x-q.x,g.z-q.z)>260);if(far){s=q;break}}if(!s)s=lifeMinePickSpot(LW*.72,0);}const grp=new THREE.Group(),base=new THREE.Mesh(new THREE.BoxGeometry(9,3.5,5),new THREE.MeshLambertMaterial({color:0x6c7c8e})),cab=new THREE.Mesh(new THREE.BoxGeometry(3.2,3,4),new THREE.MeshLambertMaterial({color:0xb18b4c}));base.position.y=2;cab.position.set(3,2.3,0);grp.add(base,cab);for(let i=0;i<4;i++){const w=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.5,12),new THREE.MeshLambertMaterial({color:0x151515}));w.rotation.z=Math.PI/2;w.position.set(i<2?-3.2:3.2,.8,i%2?2.2:-2.2);grp.add(w)}const flag=new THREE.Mesh(new THREE.BoxGeometry(.2,4,.2),new THREE.MeshLambertMaterial({color:0x343434}));flag.position.set(-3,5,0);grp.add(flag);const cloth=new THREE.Mesh(new THREE.PlaneGeometry(3,1.5),new THREE.MeshBasicMaterial({color:0x44d6bd,side:THREE.DoubleSide}));cloth.position.set(-1.6,6,0);grp.add(cloth);grp.position.set(s.x,s.h,s.z);lifeGroup.add(grp);life.caravan={x:s.x,z:s.z,grp,t:shared?Math.max(0,(shared.expiresAt-Date.now())/1000):105};lifeToast('🚚 ТОРГОВЫЙ КАРАВАН! Он отмечен на мини-карте — осталось '+Math.ceil(life.caravan.t)+' секунд!',6000);}
 function lifeOpenCaravan(){if(!life.caravan||Math.hypot(P.x-life.caravan.x,P.z-life.caravan.z)>42){lifeToast('Караван далеко — найди его отметку на карте');return}let m=document.createElement('div');m.id='lifeCaravanShop';m.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(3,7,18,.9);display:flex;align-items:center;justify-content:center;padding:15px';m.innerHTML='<div style="max-width:560px;width:95%;background:#18233e;color:white;border:2px solid #44d6bd;border-radius:16px;padding:18px"><h2>🚚 Караван редких товаров</h2><p>Товары ограничены по времени. Оплата только редкой валютой.</p><div id="caravanGoods"></div><button id="caravanClose">Закрыть</button></div>';document.body.appendChild(m);$('caravanClose').onclick=()=>m.remove();const list=[...LIFE_SPECIAL];list.forEach(o=>{const b=document.createElement('button');b.style.cssText='display:block;width:100%;padding:10px;margin:6px 0;text-align:left';b.textContent=o.icon+' '+o.name+' — '+o.price+(o.gem==='emeralds'?' 💚':' 💎')+' · '+o.desc;b.onclick=()=>{if(!lifeWalletPay(o.gem,o.price)){lifeToast('Не хватает валюты');return}lifeGrantMarketItem(o.id);lifeToast('Караван продал: '+o.name);lifeSave();b.disabled=true;b.textContent+=' · куплено'};$('caravanGoods').appendChild(b)})}
-function lifeSetMainGarage(g){if(!g||g.clan==null){lifeToast('Главный гараж можно выбрать только для клана');return}for(const q of life.garages){if(q.clan===g.clan&&q.main){q.main=false;q.R=12;lifeRemoveGarageMesh(q);q.m=mkGarageMesh(q);lifeGroup.add(q.m)}}g.id=g.id||('g'+Math.random().toString(36).slice(2));life.clanMain[g.clan]=g.id;g.main=true;g.R=18;g.max=Math.max(g.max,1800);g.hp=Math.min(g.max,g.hp+600);lifeRemoveGarageMesh(g);g.m=mkGarageMesh(g);lifeGroup.add(g.m);lifeToast('🏰 Главный гараж клана выбран!');lifeSave()}
+function lifeSetMainGarage(g){if(!g||g.clan==null){lifeToast('Главный гараж можно выбрать только для клана');return}for(const q of life.garages){if(q.clan===g.clan&&q.main){q.main=false;q.R=12;lifeRemoveGarageMesh(q);q.m=mkGarageMesh(q);lifeGroup.add(q.m);netPublishGarage(q)}}g.id=g.id||('g'+Math.random().toString(36).slice(2));life.clanMain[g.clan]=g.id;g.main=true;g.R=18;g.max=Math.max(g.max,1800);g.hp=Math.min(g.max,g.hp+600);lifeRemoveGarageMesh(g);g.m=mkGarageMesh(g);lifeGroup.add(g.m);netPublishGarage(g);lifeToast('🏰 Главный гараж клана выбран!');lifeSave()}
 
 function lifeTick(dt){
  if(life.on&&P){if(lifeSkyGroup){lifeSkyGroup.position.copy(cam.position);lifeSkyGroup.quaternion.copy(cam.quaternion)}if(lifeAutumnLeaves){lifeAutumnLeaves.position.set(P.x,P.gy+5,P.z);const a=lifeAutumnLeaves.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,lifeAutumnLeafPositions[i*3+1]+Math.sin(T*.75+i*1.7)*2);a.needsUpdate=true}}
@@ -3158,7 +3219,11 @@ function lifeHud(dt){
   else l2+='<br>B — построить гараж ('+GCOST.metal+'⚙ '+GCOST.fuel+'⛽)'+(canAffordBuild(P)?' ✓':'');
    l2+='<br>🌦 '+(LIFE_WEATHER_LABELS[life.weather?.kind]||'Ясно')+' · '+(life.weather?.time==='night'?'Ночь':'День')+' · '+(LIFE_SEASON_LABELS[life.weather?.season]||'Зима');if(NET.environment)l2+=' · погода '+lifeTimeLeft(NET.environment.nextWeatherAt)+' · сезон '+lifeTimeLeft(NET.environment.nextSeasonAt);l2+='<br>1–7 — инструменты/заряды · 6 — кирка · 7 — C4 · H — аптечка · K — верстак · M — рынок · C — клан · колёсико — зум';
   $('lhInfo').innerHTML=l2;const eg=life.garages.filter(g=>!(P.clan!=null&&g.clan===P.clan)&&g.owner!==P.id).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];
-  if(eg){const d=Math.hypot(eg.x-P.x,eg.z-P.z);if(d<160)$('lhInfo').innerHTML+='<br>🎯 Чужой гараж «'+(eg.clan!=null?LCLANS[eg.clan].n:'Одиночка')+'» · '+Math.floor(d)+' м · ❤ '+Math.floor(eg.hp)+' · '+(eg.breachedUntil>T?'защита отключена':'защита активна')}}
+  if(eg){const d=Math.hypot(eg.x-P.x,eg.z-P.z);if(d<160)$('lhInfo').innerHTML+='<br>🎯 Чужой гараж «'+(eg.clan!=null?LCLANS[eg.clan].n:'Одиночка')+'» · '+Math.floor(d)+' м · ❤ '+Math.floor(eg.hp)+' · '+(eg.breachedUntil>T?'защита отключена':'защита активна')}
+  const allKnownGarages=[...life.garages,...[...NET.botGarages.values()].filter(g=>!g.destroyedAt)];let nearestGarage=null,nearestGarageDist=Infinity;
+  for(const g of allKnownGarages){const d=Math.hypot(g.x-P.x,g.z-P.z);if(d<nearestGarageDist){nearestGarageDist=d;nearestGarage=g}}
+  const nearEl=$('lifeGarageNearby');if(nearEl){if(nearestGarage&&nearestGarageDist<180){const ci=Number.isInteger(nearestGarage.clan)&&nearestGarage.clan>=0&&nearestGarage.clan<LCLANS.length?nearestGarage.clan:null;const label=ci!==null?LCLANS[ci].n:(nearestGarage.owner!=null?'Одиночка':'Нейтральный гараж');nearEl.style.display='block';nearEl.style.borderColor='#'+(ci!==null?LCLANS[ci].c:0x9aa6b5).toString(16).padStart(6,'0');nearEl.innerHTML='🏠 Поблизости: <b>'+label+'</b> · '+Math.floor(nearestGarageDist)+' м'+(nearestGarage.main?' · Главный гараж':'')}else nearEl.style.display='none'}
+ }
  life.mapT-=dt;if(life.mapT<=0&&miniCtx){life.mapT=.25;const cx=miniCtx;cx.drawImage(miniBase,0,0);const k=140/(LW*2);
   for(const g of life.garages){cx.fillStyle='#'+clanCol(g.clan).toString(16).padStart(6,'0');cx.fillRect((g.x+LW)*k-3,(g.z+LW)*k-3,7,7);cx.strokeStyle='#000';cx.strokeRect((g.x+LW)*k-3,(g.z+LW)*k-3,7,7)}
   for(const mn of life.mines){cx.fillStyle='#43d9d0';cx.beginPath();cx.arc((mn.x+LW)*k,(mn.z+LW)*k,3.4,0,Math.PI*2);cx.fill();cx.strokeStyle='#06131c';cx.stroke()}if(life.caravan){cx.fillStyle='#ffcf4a';cx.beginPath();cx.arc((life.caravan.x+LW)*k,(life.caravan.z+LW)*k,5,0,Math.PI*2);cx.fill();cx.strokeStyle='#fff';cx.stroke()}for(const c of racers){if(c.dead||c===P)continue;cx.fillStyle='#'+clanCol(c.clan).toString(16).padStart(6,'0');cx.fillRect((c.x+LW)*k-1.5,(c.z+LW)*k-1.5,3,3)}for(const n of NET.botResources){cx.fillStyle=n.type==='metal'?'#c5d1df':n.type==='fuel'?'#ff8958':'#63eaff';cx.globalAlpha=.78;cx.fillRect((n.x+LW)*k-1,(n.z+LW)*k-1,2,2)}cx.globalAlpha=1;for(const c of NET.remote.values()){cx.fillStyle='#ff4fd8';cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.beginPath();cx.arc((c.x+LW)*k,(c.z+LW)*k,4,0,Math.PI*2);cx.fill();cx.stroke()}for(const c of NET.bots.values()){if(c.hp<=0)continue;cx.fillStyle='#'+clanCol(c.clan).toString(16).padStart(6,'0');cx.fillRect((c.x+LW)*k-1.7,(c.z+LW)*k-1.7,3.4,3.4)}for(const g of NET.botGarages.values()){cx.fillStyle='#'+clanCol(g.clan).toString(16).padStart(6,'0');cx.fillRect((g.x+LW)*k-2.5,(g.z+LW)*k-2.5,5,5);cx.strokeStyle='#fff';cx.strokeRect((g.x+LW)*k-2.5,(g.z+LW)*k-2.5,5,5)}

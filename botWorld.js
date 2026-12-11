@@ -71,6 +71,8 @@ function createBotDirector({ io, room, world, pool = null }) {
   // NPCs not currently occupying a world slot stay here with all progress intact.
   world.botReserve = world.botReserve instanceof Map ? world.botReserve : new Map();
   world.botGarages = world.botGarages instanceof Map ? world.botGarages : new Map();
+  // Player-built and world-seeded garages are shared for every connected client.
+  world.playerGarages = world.playerGarages instanceof Map ? world.playerGarages : new Map();
   world.resources = Array.isArray(world.resources) ? world.resources : [];
   world.clanRelations = world.clanRelations || {};
   world.wars = Array.isArray(world.wars) ? world.wars : [];
@@ -94,6 +96,7 @@ function createBotDirector({ io, room, world, pool = null }) {
       senderType: 'bot',
       botId: bot ? bot.id : null,
       clan: bot ? bot.clan : null,
+      teamName: bot && Number.isInteger(bot.clan) ? (CLANS[bot.clan] || 'Команда') : 'Одиночка',
       name: bot ? bot.name : 'Система мира',
       message: String(message).slice(0, 180),
       at: now
@@ -139,6 +142,13 @@ function createBotDirector({ io, room, world, pool = null }) {
     return {
       bots: [...world.bots.values()].map(safeBot),
       botGarages: [...world.botGarages.values()].map(safeGarage),
+      // Only public garage fields are broadcast; no socket/session secrets are stored here.
+      playerGarages: [...world.playerGarages.values()].map((g) => ({
+        id: g.id, clan: g.clan, ownerName: g.ownerName || null, owner: g.ownerName || null,
+        x: g.x, z: g.z, hp: g.hp, max: g.max, lvl: g.lvl, main: !!g.main,
+        R: g.R, rot: g.rot, baseY: g.baseY, st: g.st, security: g.security,
+        armor: g.armor || 0, breachedUntil: g.breachedUntil || 0, looted: !!g.looted, destroyedAt: g.destroyedAt || 0, updatedAt: g.updatedAt || 0
+      })),
       clanRelations: world.clanRelations,
       wars: world.wars,
       resources: world.resources.filter((r) => r.amount > 0.5).map((r) => ({ id: r.id, type: r.type, x: r.x, z: r.z })),
@@ -640,11 +650,12 @@ function createBotDirector({ io, room, world, pool = null }) {
 
   function serializableState() {
     return {
-      version: 2,
+      version: 3,
       savedAt: Date.now(),
       environment: world.environment || null,
       bots: [...world.bots.values(), ...world.botReserve.values()],
       botGarages: [...world.botGarages.values()],
+      playerGarages: [...world.playerGarages.values()],
       resources: world.resources,
       clanRelations: world.clanRelations,
       wars: world.wars,
@@ -654,10 +665,11 @@ function createBotDirector({ io, room, world, pool = null }) {
   }
 
   function restoreState(data) {
-    if (!data || ![1, 2].includes(data.version) || !Array.isArray(data.bots) || !Array.isArray(data.botGarages)) return false;
+    if (!data || ![1, 2, 3].includes(data.version) || !Array.isArray(data.bots) || !Array.isArray(data.botGarages)) return false;
     world.bots = new Map(data.bots.map((b) => [b.id, b]));
     world.botReserve = new Map();
     world.botGarages = new Map(data.botGarages.map((g) => [g.id, g]));
+    world.playerGarages = new Map(Array.isArray(data.playerGarages) ? data.playerGarages.filter((g) => g && g.id).map((g) => [g.id, g]) : []);
     world.resources = Array.isArray(data.resources) ? data.resources : [];
     world.clanRelations = data.clanRelations || {};
     world.wars = Array.isArray(data.wars) ? data.wars : [];
