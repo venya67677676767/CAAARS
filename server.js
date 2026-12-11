@@ -23,7 +23,6 @@ const io = new Server(server, {
 const PORT = Number(process.env.PORT) || 3000;
 const WORLD_ID = 'life-main';
 const ROOM = `world:${WORLD_ID}`;
-const MAX_HUMAN_PLAYERS = 4;
 const MAX_TOTAL_PLAYERS = MAX_WORLD_ENTITIES;
 const POSE_RATE_MS = 65;
 const CHAT_COOLDOWN_MS = 1200;
@@ -272,14 +271,14 @@ app.get('/health', (_req, res) => {
   res.json({
     ok: true,
     game: 'Arena Mashin 3D',
-    version: '46.0.0',
+    version: '46.1.0',
     world: WORLD_ID,
     onlinePlayers: world.players.size,
     botPlayers: world.bots.size,
     totalPlayers: world.players.size + world.bots.size,
     targetWorldPopulation: WORLD_TARGET,
     maxPlayers: MAX_TOTAL_PLAYERS,
-    humanPlayerLimit: MAX_HUMAN_PLAYERS,
+    humanPlayerLimit: MAX_TOTAL_PLAYERS,
     caravanActive: !!world.caravan,
     accountDatabase: !pool ? 'not_configured' : dbReady ? 'ready' : 'starting_or_error',
     worldPersistence: botDirector.persistenceReady ? 'postgres' : 'memory_only'
@@ -299,7 +298,7 @@ function safePlayer(p) {
   return { id: p.id, name: p.name, bt: p.bt, clan: p.clan, x: p.x, z: p.z, th: p.th, s: p.s, hp: p.hp, max: p.max, updatedAt: p.updatedAt };
 }
 function publicWorldState() {
-  return { playerCount: world.players.size, maxPlayers: MAX_TOTAL_PLAYERS, humanLimit: MAX_HUMAN_PLAYERS, players: [...world.players.values()].map(safePlayer), ...botDirector.snapshot(), caravan: world.caravan, nextCaravanAt: world.nextCaravanAt, leaderId: world.leaderId };
+  return { playerCount: world.players.size, maxPlayers: MAX_TOTAL_PLAYERS, humanLimit: MAX_TOTAL_PLAYERS, players: [...world.players.values()].map(safePlayer), ...botDirector.snapshot(), caravan: world.caravan, nextCaravanAt: world.nextCaravanAt, leaderId: world.leaderId };
 }
 function broadcastCounts() {
   io.to(ROOM).emit('world:count', botDirector.counts(world.players.size));
@@ -317,7 +316,12 @@ io.on('connection', (socket) => {
 
   socket.on('world:join', (payload = {}) => {
     if (socket.data.worldJoined) return;
-    if (world.players.size >= MAX_HUMAN_PLAYERS || world.players.size + world.bots.size > MAX_TOTAL_PLAYERS) return socket.emit('world:full', { maxPlayers: MAX_TOTAL_PLAYERS, humanLimit: MAX_HUMAN_PLAYERS });
+    // Up to 50 real players are allowed. Bots yield slots while preserving
+    // their complete state in the director's reserve, then return when players leave.
+    if (world.players.size >= MAX_TOTAL_PLAYERS) {
+      return socket.emit('world:full', { maxPlayers: MAX_TOTAL_PLAYERS, humanLimit: MAX_TOTAL_PLAYERS });
+    }
+    botDirector.setHumanCount(world.players.size + 1);
     const player = {
       id: socket.id,
       name: cleanName(payload.name),
@@ -389,6 +393,7 @@ io.on('connection', (socket) => {
     socket.leave(ROOM);
     socket.data.worldJoined = false;
     if (world.leaderId === socket.id) promoteLeader();
+    botDirector.setHumanCount(world.players.size);
     broadcastCounts();
     if (p) console.log(`[world] ${p.name} left the world (${world.players.size} humans + ${world.bots.size} bots)`);
   });
@@ -399,6 +404,7 @@ io.on('connection', (socket) => {
     world.players.delete(socket.id);
     socket.to(ROOM).emit('player:left', { id: socket.id });
     if (world.leaderId === socket.id) promoteLeader();
+    botDirector.setHumanCount(world.players.size);
     broadcastCounts();
     if (p) console.log(`[world] ${p.name} left (${world.players.size} humans + ${world.bots.size} bots)`);
   });
@@ -424,7 +430,7 @@ setInterval(() => {
 }, 1000).unref();
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Arena Mashin 3D v46 listening on port ${PORT}`);
+  console.log(`Arena Mashin 3D v46.1 listening on port ${PORT}`);
   if (!pool) console.warn('[accounts] DATABASE_URL is not set; account endpoints are disabled until PostgreSQL is connected');
   else initDatabase();
 });

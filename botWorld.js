@@ -68,6 +68,8 @@ function createBotDirector({ io, room, world, pool = null }) {
   const random = seeded(0xA93E2026);
 
   world.bots = world.bots instanceof Map ? world.bots : new Map();
+  // NPCs not currently occupying a world slot stay here with all progress intact.
+  world.botReserve = world.botReserve instanceof Map ? world.botReserve : new Map();
   world.botGarages = world.botGarages instanceof Map ? world.botGarages : new Map();
   world.resources = Array.isArray(world.resources) ? world.resources : [];
   world.clanRelations = world.clanRelations || {};
@@ -109,7 +111,7 @@ function createBotDirector({ io, room, world, pool = null }) {
       totalCount: total,
       targetTotal: WORLD_TARGET,
       maxPlayers: MAX_WORLD_ENTITIES,
-      humanLimit: 4
+      humanLimit: MAX_WORLD_ENTITIES
     });
   }
 
@@ -193,15 +195,18 @@ function createBotDirector({ io, room, world, pool = null }) {
       world.wars = WAR_PAIRS.map(([a, b]) => ({ key: pairKey(a, b), a, b, startedAt: Date.now(), endedAt: 0, reason: 'clan-conflict' }));
     }
 
-    if (!world.bots.size) {
+    if (world.bots.size + world.botReserve.size < BOT_COUNT) {
+      const existingIds = new Set([...world.bots.keys(), ...world.botReserve.keys()]);
       for (let i = 0; i < BOT_COUNT; i++) {
+        const botId = `npc-${String(i + 1).padStart(3, '0')}`;
+        if (existingIds.has(botId)) continue;
         const clan = i % CLANS.length;
         const home = primaryGarage(clan);
         const angle = random() * Math.PI * 2;
         const radius = 20 + random() * 62;
         const archetype = ARCHETYPES[i % ARCHETYPES.length];
         const bot = {
-          id: `npc-${String(i + 1).padStart(3, '0')}`,
+          id: botId,
           name: BOT_NAMES[i], bt: Math.floor(random() * 8), clan,
           x: clamp(home.x + Math.cos(angle) * radius, -WORLD_BOUNDS, WORLD_BOUNDS),
           z: clamp(home.z + Math.sin(angle) * radius, -WORLD_BOUNDS, WORLD_BOUNDS),
@@ -220,6 +225,7 @@ function createBotDirector({ io, room, world, pool = null }) {
           assistPlayerId: null, buildSpot: null
         };
         world.bots.set(bot.id, bot);
+        existingIds.add(bot.id);
       }
     }
     resourceSeed();
@@ -635,7 +641,7 @@ function createBotDirector({ io, room, world, pool = null }) {
     return {
       version: 1,
       savedAt: Date.now(),
-      bots: [...world.bots.values()],
+      bots: [...world.bots.values(), ...world.botReserve.values()],
       botGarages: [...world.botGarages.values()],
       resources: world.resources,
       clanRelations: world.clanRelations,
@@ -648,6 +654,7 @@ function createBotDirector({ io, room, world, pool = null }) {
   function restoreState(data) {
     if (!data || data.version !== 1 || !Array.isArray(data.bots) || !Array.isArray(data.botGarages)) return false;
     world.bots = new Map(data.bots.map((b) => [b.id, b]));
+    world.botReserve = new Map();
     world.botGarages = new Map(data.botGarages.map((g) => [g.id, g]));
     world.resources = Array.isArray(data.resources) ? data.resources : [];
     world.clanRelations = data.clanRelations || {};
@@ -655,6 +662,7 @@ function createBotDirector({ io, room, world, pool = null }) {
     world.caravan = data.caravan && data.caravan.expiresAt > Date.now() ? data.caravan : null;
     world.nextCaravanAt = safeNum(data.nextCaravanAt, Date.now() + 120000);
     if (!world.resources.length) resourceSeed();
+    setHumanCount(world.players.size);
     return true;
   }
 
@@ -718,8 +726,40 @@ function createBotDirector({ io, room, world, pool = null }) {
       totalCount: humanCount + world.bots.size,
       targetTotal: WORLD_TARGET,
       maxPlayers: MAX_WORLD_ENTITIES,
-      humanLimit: 4
+      humanLimit: MAX_WORLD_ENTITIES
     };
+  }
+
+  // Keep the active world close to 40 total participants. Human players are
+  // never capped below the global 50-slot limit: inactive NPCs are parked in
+  // botReserve with their inventories, clan, garage links and relationships intact.
+  function setHumanCount(humanCount = 0) {
+    const humans = clamp(safeInt(humanCount), 0, MAX_WORLD_ENTITIES);
+    const desiredActiveBots = Math.max(0, Math.min(BOT_COUNT, WORLD_TARGET - humans, MAX_WORLD_ENTITIES - humans));
+
+    while (world.bots.size > desiredActiveBots) {
+      // Prefer parking bots that are not currently fighting or defending.
+      const candidates = [...world.bots.values()].sort((a, b) => {
+        const score = (bot) => (['fight', 'fightPlayer', 'raid', 'defend', 'assist'].includes(bot.state) ? 100 : 0) + (bot.cargo && Object.values(bot.cargo).some((n) => n > 0) ? 20 : 0);
+        return score(a) - score(b);
+      });
+      const bot = candidates[0];
+      if (!bot) break;
+      world.bots.delete(bot.id);
+      world.botReserve.set(bot.id, bot);
+    }
+
+    while (world.bots.size < desiredActiveBots && world.botReserve.size) {
+      // Resume a parked NPC without resetting its position, health, inventory or goal.
+      const bot = world.botReserve.values().next().value;
+      world.botReserve.delete(bot.id);
+      world.bots.set(bot.id, bot);
+    }
+
+    emitCounts(humans);
+    emitWorldSnapshot(true);
+    if (persistenceReady) persistNow();
+    return { humanCount: humans, botCount: world.bots.size, totalCount: humans + world.bots.size, maxPlayers: MAX_WORLD_ENTITIES };
   }
 
   function tickWorld() {
@@ -769,6 +809,7 @@ function createBotDirector({ io, room, world, pool = null }) {
     snapshot,
     counts,
     emitCounts,
+    setHumanCount,
     emitWorldSnapshot,
     initDatabase,
     persistNow,
